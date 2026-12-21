@@ -131,6 +131,27 @@ summary{font-weight:700;cursor:pointer;color:var(--navy)}
 details p{margin:10px 0 0;color:var(--muted)}
 footer{background:var(--ink);color:#c9c4b8;text-align:center;padding:30px 20px;font-size:14px}
 footer a{color:var(--yellow)}
+/* order paths */
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.path{position:relative;display:block;background:#fff;border:3px solid var(--line);border-radius:20px;padding:18px 20px;cursor:pointer;margin:0}
+.path input{position:absolute;opacity:0;pointer-events:none}
+.path b{display:block;font-size:19px;color:var(--navy);margin-bottom:4px}
+.path span{display:block;color:var(--muted);font-size:15px;font-weight:400}
+.path:has(input:checked){border-color:var(--red);background:#fff1f0;box-shadow:0 6px 18px rgba(217,36,31,.12)}
+.path:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+form.inq .full-only{display:none}
+form:not(.inq) .inq-only{display:none}
+input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+/* install */
+.install .os{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:22px}
+.install h3{color:var(--navy)}
+.install ol{margin:8px 0 0;padding:0 20px 0 0;color:var(--muted)}
+.install li{margin:4px 0}
+.install .why{margin-top:18px;background:#fff;border:2px dashed var(--line);border-radius:16px;padding:14px 18px}
+/* sticky order button on phones */
+.stick{display:none}
+@media (max-width:860px){.stick{display:block;position:fixed;left:14px;right:14px;bottom:14px;z-index:20;text-align:center;transition:transform .25s,opacity .25s}.stick.off{transform:translateY(140%);opacity:0;pointer-events:none}}
+.privacy{font-size:13px;opacity:.75;margin-top:8px}
 @media (max-width:600px){section{padding:46px 0}.summary .total{font-size:24px}}
 </style>
 </head>
@@ -140,10 +161,10 @@ footer a{color:var(--yellow)}
   <div class="wrap">
     <div class="logo">🔍 חפש׳תי</div>
     <div class="herogrid"><div>
-    <h1>משחק "מצא אותי"<br>שבו <em>האנשים שלכם</em> מתחבאים</h1>
-    <p class="lead">כמו ספרי החיפוש הקלאסיים, רק שמי שמתחבא הם החברים, המשפחה או הצוות שלכם. שולחים תמונות, ומקבלים משחק בטלפון עם טבלת שיאים.</p>
+    <h1 id="heroH">משחק "מצא אותי"<br>שבו <em>האנשים שלכם</em> מתחבאים</h1>
+    <p class="lead" id="heroP">כמו ספרי החיפוש הקלאסיים, רק שמי שמתחבא הם החברים, המשפחה או הצוות שלכם. שולחים תמונות, ומקבלים משחק בטלפון עם טבלת שיאים.</p>
     <div class="ctas">
-      <a class="btn" href="#order">להזמנת משחק</a>
+      <a class="btn" href="#order" id="heroCta">להזמנה מ־69 ₪</a>
       <a class="btn ghost" href="#how">איך זה עובד?</a>
     </div>
     <div class="badges">
@@ -189,6 +210,19 @@ footer a{color:var(--yellow)}
   </div>
 </section>
 
+<section id="install" class="install">
+  <div class="wrap">
+    <h2>משחקים כמו באפליקציה</h2>
+    <p>המשחק מגיע בקישור אישי שנפתח בכל טלפון ובכל מחשב. אפשר להוסיף אותו למסך הבית, ואז הוא נפתח במסך מלא עם אייקון משלו, כמו אפליקציה.</p>
+    <div class="os">
+      <div class="card"><h3>📱 באייפון</h3><ol><li>פותחים את הקישור בספארי.</li><li>נוגעים בכפתור השיתוף (הריבוע עם החץ למעלה).</li><li>בוחרים «הוספה למסך הבית» ואז «הוספה».</li></ol></div>
+      <div class="card"><h3>🤖 באנדרואיד</h3><ol><li>פותחים את הקישור בכרום.</li><li>נוגעים בשלוש הנקודות ⋮ למעלה.</li><li>בוחרים «התקנת האפליקציה» או «הוספה למסך הבית».</li></ol></div>
+    </div>
+    <p class="note">בתוך המשחק יש גם כפתור «התקנה בטלפון» שמראה את השלבים.</p>
+    <div class="why"><b>למה זה לא באפ סטור או בגוגל פליי?</b> כי כל משחק נבנה אישית לקבוצה אחת, עם הדמויות שלה. לכן הוא לא אפליקציה רשמית בחנות, אלא קישור פרטי שאתם שולחים למי שתרצו. לא צריך להירשם ולא צריך להוריד שום דבר מהחנות.</div>
+  </div>
+</section>
+
 <section id="prices" style="background:#fff">
   <div class="wrap">
     <h2>מחירים</h2>
@@ -220,9 +254,13 @@ footer a{color:var(--yellow)}
 <section id="order" class="order">
   <div class="wrap">
     <h2>הזמנת משחק</h2>
-    <p>ממלאים, שולחים, ואנחנו חוזרים אליכם בוואטסאפ עם אישור ופרטי תשלום בביט. התשלום רק אחרי שאישרנו את ההזמנה.</p>
+    <p>יש שתי דרכים להתחיל. עם תמונות אפשר להתחיל לעבוד מייד אחרי התשלום. בלי תמונות, או אם יש לכם שאלה, משאירים פרטים ואנחנו חוזרים אליכם בוואטסאפ.</p>
 
     <form id="f" novalidate>
+      <div class="paths" role="radiogroup" aria-label="איך מתחילים?">
+        <label class="path"><input type="radio" name="mode" value="order" checked><b>📸 יש לי תמונות: הזמנה מלאה</b><span>שולחים עכשיו פרטים ותמונות, מקבלים בוואטסאפ קישור לתשלום מאובטח, ומהרגע שהתשלום עובר מתחילים לעבוד על הדמויות.</span></label>
+        <label class="path"><input type="radio" name="mode" value="inquiry"><b>💬 עוד אין תמונות, או שיש שאלה</b><span>משאירים פרטים ושאלה, ואנחנו חוזרים אליכם בוואטסאפ. את התמונות שולחים אחר כך, ואז מתקדמים.</span></label>
+      </div>
       <fieldset>
         <legend>פרטי המזמין</legend>
         <div class="row">
@@ -252,7 +290,13 @@ footer a{color:var(--yellow)}
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset class="inq-only">
+        <legend>כמה דמויות?</legend>
+        <div class="row"><div><label for="icount">בערך כמה אנשים יהיו במשחק?</label><input type="number" id="icount" min="1" max="60" value="1" inputmode="numeric"></div></div>
+        <p class="hint">את התמונות תשלחו אחרי שנדבר. לכל דמות נצטרך תמונת פנים ברורה ותמונת גוף מלא.</p>
+      </fieldset>
+
+      <fieldset class="full-only">
         <legend>הדמויות</legend>
         <p class="hint" style="margin-top:0">לכל דמות: תמונה אחת של פנים ברורות (מול המצלמה, תאורה טובה, בלי משקפי שמש) ותמונה אחת של גוף מלא, מהראש עד הרגליים. אפשר להוסיף עד 2 תמונות נוספות. ושתי תכונות שמזהות אותו: אחת תופיע בכל זירה כסימן ההיכר, השנייה נותנת לדמות אופי.</p>
         <div id="chars"></div>
@@ -260,11 +304,12 @@ footer a{color:var(--yellow)}
       </fieldset>
 
       <fieldset>
-        <legend>משהו נוסף?</legend>
+        <legend><span class="full-only">משהו נוסף?</span><span class="inq-only">מה תרצו לשאול?</span></legend>
         <textarea id="notes" maxlength="1500" placeholder="בדיחות פנימיות, מישהו שחייב להיות מוסתר טוב במיוחד, תאריך שהמשחק צריך להיות מוכן…"></textarea>
+        <div style="margin-top:12px;max-width:340px"><label for="heard">איך שמעתם עלינו? (לא חובה)</label><select id="heard"><option value="">בחרו…</option><option>פייסבוק או אינסטגרם</option><option>טיקטוק</option><option>חיפוש בגוגל</option><option>חבר, או משחק ששיחקתי</option><option>אחר</option></select></div>
       </fieldset>
 
-      <label class="consent"><input type="checkbox" id="consent"> <span>אני מאשר/ת שכל מי שמופיע בתמונות (או ההורים שלו, אם הוא קטין) הסכים שנשתמש בתמונות שלו ליצירת דמות מצוירת במשחק. התמונות נשמרות בתיקייה פרטית ונמחקות עד 30 יום אחרי שהמשחק נמסר.</span></label>
+      <label class="consent full-only"><input type="checkbox" id="consent"> <span>אני מאשר/ת שכל מי שמופיע בתמונות (או ההורים שלו, אם הוא קטין) הסכים שנשתמש בתמונות שלו ליצירת דמות מצוירת במשחק. התמונות נשמרות בתיקייה פרטית ונמחקות עד 30 יום אחרי שהמשחק נמסר.</span></label>
 
       <div class="err" id="err"></div>
 
@@ -280,8 +325,8 @@ footer a{color:var(--yellow)}
 
     <div class="done" id="done">
       <div class="big">🎉</div>
-      <h2>ההזמנה התקבלה!</h2>
-      <p>נחזור אליכם בוואטסאפ תוך יום עסקים עם אישור ופרטי תשלום בביט.<br>מספר הזמנה: <b id="oid" dir="ltr"></b></p>
+      <h2 id="doneH">ההזמנה התקבלה!</h2>
+      <p><span id="doneP">תוך יום עסקים לכל היותר נשלח לכם בוואטסאפ קישור לתשלום מאובטח, ומהרגע שהתשלום עובר מתחילים לעבוד על הדמויות.</span><br>מספר <span id="doneW">הזמנה</span>: <b id="oid" dir="ltr"></b></p>
     </div>
   </div>
 </section>
@@ -294,13 +339,18 @@ footer a{color:var(--yellow)}
     <details><summary>יש טורנירים?</summary><p>כן. פותחים טורניר עם שעת פתיחה וסגירה, בוחרים מי משתתף, וכולם רואים את הדירוג מתעדכן בזמן אמת. מושלם לתחרות שבועית בצוות או לערב משפחתי.</p></details>
     <details><summary>מה קורה עם התמונות?</summary><p>התמונות נשמרות בתיקייה פרטית שרק אנחנו ניגשים אליה, משמשות רק ליצירת הדמויות, ונמחקות עד 30 יום אחרי המסירה. המשחק עצמו מוצג רק למי שקיבל את הקישור ולא מופיע במנועי חיפוש.</p></details>
     <details><summary>ואם הדמות לא דומה?</summary><p>כלולים עד 2 סבבי תיקונים. תמונה ברורה של הפנים ושל הגוף עוזרת לנו לפגוע כבר בפעם הראשונה.</p></details>
-    <details><summary>איך משלמים?</summary><p>אחרי שנאשר את ההזמנה נשלח לכם בקשת תשלום בביט, ותקבלו קבלה דיגיטלית.</p></details>
+    <details><summary>איך משלמים?</summary><p>אחרי שנבדוק את ההזמנה נשלח לכם בוואטסאפ קישור לתשלום מאובטח, ותקבלו קבלה דיגיטלית. מהרגע שהתשלום עובר מתחילים לעבוד.</p></details>
+    <details><summary>צריך להוריד אפליקציה?</summary><p>לא. המשחק נפתח מקישור, ואפשר להוסיף אותו למסך הבית כדי שייפתח כמו אפליקציה. <a href="#install">ככה עושים את זה</a>.</p></details>
+    <details><summary>יש לי שאלה לפני שמזמינים</summary><p>בטופס ההזמנה בוחרים «עוד אין תמונות, או שיש שאלה», כותבים מה תרצו לדעת, ואנחנו חוזרים אליכם בוואטסאפ.</p></details>
     <details><summary>אפשר דמויות של ילדים?</summary><p>כן, באישור ההורים. יש לנו גם זירות שמתאימות לילדים.</p></details>
   </div>
 </section>
 
+<a class="btn stick off" href="#order" id="stick">להזמנה מ־69 ₪</a>
+
 <footer>
-  חפש׳תי © <span id="yr"></span> · שאלות? כתבו לנו בשדה "משהו נוסף" בטופס ונחזור אליכם
+  חפש׳תי © <span id="yr"></span> · שאלות? בחרו בטופס «עוד אין תמונות, או שיש שאלה» ונחזור אליכם
+  <div class="privacy">האתר שומר מאיזה קישור או מודעה הגעתם, ועשוי להשתמש בכלי מדידה של גוגל ומטא, כדי לדעת אילו פרסומים עובדים.</div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -313,6 +363,78 @@ const SCENES = [[1,"שוק מחנה יהודה"],[2,"שער יפו"],[3,"רחב�
 const MAX_CHARS = 60;
 const $ = (id) => document.getElementById(id);
 $("yr").textContent = new Date().getFullYear();
+
+// ---- measurement: paste the IDs to turn on Meta Pixel / Google Analytics 4. Empty = off. ----
+const META_PIXEL_ID = "";
+const GA4_ID = "";
+if (GA4_ID) {
+  const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA4_ID); document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+  gtag("js", new Date()); gtag("config", GA4_ID);
+}
+if (META_PIXEL_ID) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq("init", META_PIXEL_ID); fbq("track", "PageView");
+}
+function track(meta, ga, params) {
+  try { if (window.fbq && meta) fbq("track", meta, params || {}); } catch (e) {}
+  try { if (window.gtag && ga) gtag("event", ga, params || {}); } catch (e) {}
+}
+
+// where the visitor came from (kept 30 days, saved with the order)
+const SRC_KEY = "chapesti_src";
+const SRC = (() => {
+  const q = new URLSearchParams(location.search), cur = {};
+  ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid","gclid","for"].forEach((k) => { const v = q.get(k); if (v) cur[k] = v.slice(0, 150); });
+  try { if (document.referrer) { const h = new URL(document.referrer).host; if (h && h !== location.host) cur.referrer = h.slice(0, 120); } } catch (e) {}
+  if (Object.keys(cur).length) {
+    cur.landing = (location.pathname + location.hash).slice(0, 120); cur.at = new Date().toISOString().slice(0, 10);
+    try { localStorage.setItem(SRC_KEY, JSON.stringify(cur)); } catch (e) {}
+    return cur;
+  }
+  try {
+    const old = JSON.parse(localStorage.getItem(SRC_KEY) || "null");
+    if (old && old.at && (Date.now() - Date.parse(old.at)) < 30 * 864e5) return old;
+  } catch (e) {}
+  return null;
+})();
+
+// teams landing: chapesti.co.il/?for=team
+const TEAM = (SRC && SRC.for === "team") || new URLSearchParams(location.search).get("for") === "team";
+if (TEAM) {
+  $("heroH").innerHTML = 'משחק "מצא אותי"<br>שבו <em>כל הצוות</em> מתחבא';
+  $("heroP").textContent = "פעילות לצוות בלי אוטובוס ובלי יום חופש. כל העובדים הופכים לדמויות מצוירות שמתחבאות בזירות מכל הארץ, ומתחרים בטורניר עם טבלת שיאים חיה.";
+  $("heroCta").textContent = "להזמנה לצוות מ־229 ₪";
+  $("stick").textContent = "להזמנה לצוות מ־229 ₪";
+  $("occasion").value = "צוות או משרד";
+}
+
+// sticky order button on phones: shown between the hero and the order form
+(() => {
+  if (!("IntersectionObserver" in window)) return;
+  const vis = new Map();
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => vis.set(e.target, e.isIntersecting));
+    $("stick").classList.toggle("off", [...vis.values()].some(Boolean));
+  });
+  io.observe(document.querySelector(".hero")); io.observe($("order"));
+})();
+
+// two ways to start: full order with photos, or an inquiry without photos
+const isInq = () => document.querySelector('input[name=mode]:checked').value === "inquiry";
+const NOTES_PH = $("notes").placeholder;
+function setMode() {
+  const inq = isInq();
+  $("f").classList.toggle("inq", inq);
+  $("send").textContent = inq ? "שליחת פנייה" : "שליחת הזמנה";
+  $("notes").placeholder = inq ? "למשל: כמה זמן זה לוקח? אפשר זירה של המשרד שלנו? המשחק צריך להיות מוכן עד…" : NOTES_PH;
+  $("err").style.display = "none";
+  calc();
+}
+document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener("change", setMode));
+$("icount").addEventListener("input", () => calc());
+let started = false;
+$("f").addEventListener("focusin", () => { if (started) return; started = true; track("InitiateCheckout", "begin_checkout", { lead_type: isInq() ? "inquiry" : "order" }); });
 
 // gallery + scene checks
 SCENES.forEach(([img, name]) => {
@@ -334,8 +456,10 @@ function basePrice(n) {
   if (n <= 12) return Math.min(69 + 22 * (n - 1), 229);
   return 229 + 14 * (n - 12);
 }
+function inqCount() { return Math.max(1, Math.min(60, Math.round(+$("icount").value) || 1)); }
 function calc() {
-  const n = charEls().length;
+  const inq = isInq();
+  const n = inq ? inqCount() : charEls().length;
   const custom = +$("custom").value;
   const express = $("express").checked;
   const base = basePrice(n);
@@ -349,7 +473,7 @@ function calc() {
   if (n >= 8 && n < 12) parts.push(`אפשר להוסיף עוד ${12 - n} בלי תוספת`);
   if (custom) parts.push(`${custom} זירות מותאמות`);
   if (express) parts.push("אקספרס");
-  $("total").textContent = "₪" + total;
+  $("total").textContent = (inq ? "בערך " : "") + "₪" + total;
   $("break").textContent = parts.join(" · ");
   const lim = sceneLimit(n);
   $("scenehint").textContent = `(עד ${lim})`;
@@ -357,7 +481,7 @@ function calc() {
   document.querySelectorAll('input[name=scene]').forEach((c) => { c.disabled = !c.checked && checked.length >= lim; });
   if (checked.length > lim) checked.slice(lim).forEach((c) => { c.checked = false; });
   $("add").style.display = n >= MAX_CHARS ? "none" : "";
-  return { n, total, custom, express };
+  return { n, total, custom, express, inq };
 }
 document.addEventListener("change", (e) => { if (e.target.name === "scene" || e.target.id === "custom" || e.target.id === "express") calc(); });
 
@@ -446,6 +570,7 @@ function validate() {
   if (phone.length < 9) return fail("נא למלא מספר טלפון תקין", $("phone"));
   const em = $("email").value.trim();
   if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return fail("כתובת האימייל לא נראית תקינה", $("email"));
+  if (isInq()) return true;
   for (const [i, el] of charEls().entries()) {
     const who = `דמות ${i + 1}`;
     if (!el.querySelector(".c-name").value.trim()) return fail(`${who}: חסר שם`, el.querySelector(".c-name"));
@@ -467,9 +592,9 @@ $("f").addEventListener("submit", async (ev) => {
   busy = true; $("send").disabled = true; $("send").textContent = "שולח…";
   const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
   const id = crypto.randomUUID();
-  const { n, total, custom, express } = calc();
+  const { n, total, custom, express, inq } = calc();
   const jobs = [];
-  const characters = charEls().map((el, i) => {
+  const characters = inq ? [] : charEls().map((el, i) => {
     const c = { name: el.querySelector(".c-name").value.trim().slice(0, 30), trait1: el.querySelector(".c-t1").value.trim().slice(0, 80), trait2: el.querySelector(".c-t2").value.trim().slice(0, 80), line: el.querySelector(".c-line").value.trim().slice(0, 100), photos: [] };
     for (const kind of ["face", "body", "extra"]) {
       (el.querySelector(`.drop[data-kind=${kind}]`)._files || []).forEach((file, j) => jobs.push({ file, kind, i, j, c }));
@@ -489,18 +614,26 @@ $("f").addEventListener("submit", async (ev) => {
       job.c.photos.push(path);
       done++; $("bar").style.width = Math.round((done / jobs.length) * 92) + "%";
     }
-    $("progtxt").textContent = "שומר את ההזמנה…";
+    $("progtxt").textContent = inq ? "שולח את הפנייה…" : "שומר את ההזמנה…";
     const scenes = [...document.querySelectorAll('input[name=scene]:checked')].map((c) => c.value).join(", ");
     const { error } = await sb.from("hapesti_orders").insert({
       id, customer_name: $("cname").value.trim().slice(0, 80), phone: $("phone").value.trim().slice(0, 20),
       email: $("email").value.trim().slice(0, 120) || null, occasion: $("occasion").value || null,
       game_title: $("title").value.trim().slice(0, 80) || null, scenes: scenes || null,
       notes: $("notes").value.trim().slice(0, 1500) || null, express, custom_scenes: custom,
-      characters, char_count: n, price: total, consent: true,
+      characters, char_count: n, price: total, consent: !inq, kind: inq ? "inquiry" : "order",
+      source: (() => { const o = Object.assign({}, SRC || {}); if ($("heard").value) o.heard = $("heard").value; return Object.keys(o).length ? o : null; })(),
     });
     if (error) throw new Error("insert: " + error.message);
     $("bar").style.width = "100%";
     fetch(`${SB_URL}/functions/v1/hapesti-order-notify`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY }, body: JSON.stringify({ id }) }).catch(() => {});
+    if (inq) track("Contact", "generate_lead", { lead_type: "inquiry" });
+    else track("Lead", "generate_lead", { lead_type: "order", value: total, currency: "ILS" });
+    if (inq) {
+      $("doneH").textContent = "הפנייה התקבלה!";
+      $("doneP").textContent = "נחזור אליכם בוואטסאפ תוך יום עסקים.";
+      $("doneW").textContent = "פנייה";
+    }
     $("f").style.display = "none";
     $("oid").textContent = id.slice(0, 8).toUpperCase();
     $("done").style.display = "block";
@@ -508,7 +641,7 @@ $("f").addEventListener("submit", async (ev) => {
   } catch (e) {
     console.error(e);
     fail("משהו השתבש בשליחה. בדקו את החיבור לאינטרנט ונסו שוב.");
-    busy = false; $("send").disabled = false; $("send").textContent = "שליחת הזמנה";
+    busy = false; $("send").disabled = false; $("send").textContent = isInq() ? "שליחת פנייה" : "שליחת הזמנה";
     $("prog").style.display = "none";
   }
 });
