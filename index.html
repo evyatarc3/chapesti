@@ -83,6 +83,11 @@ section{padding:64px 0}
 .extras{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .extras div{background:#fff;border:2px dashed var(--line);border-radius:16px;padding:14px 18px}
 .extras b{color:var(--navy)}
+.custom{margin-top:22px;background:var(--cream);border:2px solid var(--line);border-radius:20px;padding:20px 22px}
+.custom h3{margin:0 0 6px;color:var(--navy);font-size:22px}
+.custom p{margin:0 0 8px}
+.custom ul{margin:0 0 16px;padding-inline-start:22px}
+.custom li{margin:3px 0}
 
 /* form */
 .order{background:#fff;border-top:4px solid var(--yellow)}
@@ -247,6 +252,19 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
       <div><b>זירה מותאמת</b> מתמונה שלכם: ₪35</div>
       <div><b>אקספרס</b>, מוכן תוך 48 שעות: +₪50</div>
       <div><b>תיקונים</b>: עד 2 סבבים לדמויות, כלול</div>
+    </div>
+    <div class="custom" id="customReq">
+      <h3>רוצים משהו מותאם יותר?</h3>
+      <p>המחיר נקבע לפי גודל המשחק: כמה דמויות וכמה זירות. רוצים משהו שלא מופיע במחירון? כתבו לנו מה אתם מחפשים, ונחזור אליכם עם הצעה. למשל:</p>
+      <ul>
+        <li>הלוגו או שם האירוע במסך הפתיחה</li>
+        <li>דמויות בתחפושות לפורים או בבגדים של האירוע שלכם</li>
+        <li>תחרות בין צוותים או מחלקות</li>
+        <li>טורניר חי באירוע: כולם משחקים מהטלפון, והדירוג מתעדכן על מסך גדול</li>
+        <li>"מי זה מי" לעובדים חדשים: שם ותפקיד שמופיעים כשמוצאים כל דמות</li>
+        <li>יותר מ־60 דמויות, או יותר מ־3 זירות מתמונות שלכם</li>
+      </ul>
+      <a class="btn ghost" href="#order" id="customBtn">לשלוח פנייה</a>
     </div>
   </div>
 </section>
@@ -432,6 +450,17 @@ function setMode() {
   calc();
 }
 document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener("change", setMode));
+// "רוצים משהו מותאם יותר?": opens the inquiry form
+let WANT_CUSTOM = false;
+$("customBtn").addEventListener("click", (ev) => {
+  ev.preventDefault();
+  WANT_CUSTOM = true;
+  const r = document.querySelector('input[name=mode][value=inquiry]');
+  r.checked = true; setMode();
+  if (!$("notes").value.trim()) $("notes").value = "משהו מותאם: ";
+  $("order").scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => $("cname").focus(), 500);
+});
 $("icount").addEventListener("input", () => calc());
 let started = false;
 $("f").addEventListener("focusin", () => { if (started) return; started = true; track("InitiateCheckout", "begin_checkout", { lead_type: isInq() ? "inquiry" : "order" }); });
@@ -623,7 +652,7 @@ $("f").addEventListener("submit", async (ev) => {
       game_title: $("title").value.trim().slice(0, 80) || null, scenes: scenes || null,
       notes: $("notes").value.trim().slice(0, 1500) || null, express, custom_scenes: custom,
       characters, char_count: n, price: total, consent: !inq, kind: inq ? "inquiry" : "order",
-      source: (() => { const o = Object.assign({}, SRC || {}); if ($("heard").value) o.heard = $("heard").value; return Object.keys(o).length ? o : null; })(),
+      source: (() => { const o = Object.assign({}, SRC || {}); if ($("heard").value) o.heard = $("heard").value; if (WANT_CUSTOM) o.want = "custom"; return Object.keys(o).length ? o : null; })(),
     });
     if (error) throw new Error("insert: " + error.message);
     $("bar").style.width = "100%";
