@@ -113,6 +113,8 @@ textarea{min-height:80px;resize:vertical}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .checks label{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;margin:0;cursor:pointer;font-size:15px}
 .checks input{accent-color:var(--red)}
+.sceneline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;font-size:15px;font-weight:700}
+#allscenes,.linkbtn{font:inherit;font-weight:700;background:none;border:0;color:var(--red);text-decoration:underline;text-underline-offset:3px;padding:6px 0;cursor:pointer}
 .checks label:has(input:checked){border-color:var(--red);background:#fff1f0}
 .char{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px;position:relative}
 .char + .char{margin-top:14px}
@@ -143,7 +145,7 @@ textarea{min-height:80px;resize:vertical}
 details{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:10px}
 summary{font-weight:700;cursor:pointer;color:var(--navy)}
 details p{margin:10px 0 0;color:var(--muted)}
-footer{background:var(--ink);color:#c9c4b8;text-align:center;padding:30px 20px;font-size:14px}
+footer{background:var(--ink);color:#c9c4b8;text-align:center;padding:30px 20px 100px;font-size:14px}
 footer a{color:var(--yellow)}
 /* order paths */
 .paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
@@ -165,6 +167,10 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
 /* sticky order button on phones */
 .stick{display:none}
 @media (max-width:860px){.stick{display:block;position:fixed;left:14px;right:14px;bottom:14px;z-index:20;text-align:center;transition:transform .25s,opacity .25s}.stick.off{transform:translateY(140%);opacity:0;pointer-events:none}}
+#report{margin:14px auto 0;max-width:440px;scroll-margin-top:20px}
+.repbtn{font:inherit;font-weight:700;color:inherit;background:none;border:2px solid currentColor;border-radius:999px;padding:8px 18px;cursor:pointer}
+#rep{text-align:start;margin-top:14px;background:#fff;color:var(--ink,#1b1b22);border-radius:16px;padding:16px}
+#rep[hidden]{display:none}#rep textarea{min-height:90px;margin-bottom:10px}#rep .btn{margin-top:12px;font-size:17px;padding:10px 24px}#repOut{margin:10px 0 0;font-weight:700}
 .privacy{font-size:13px;opacity:.75;margin-top:8px}
 @media (max-width:600px){section{padding:46px 0}.summary .total{font-size:24px}}
 </style>
@@ -245,20 +251,22 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
       <div class="plan">
         <h3>מתנה אישית</h3>
         <div class="price">₪69 <small>לדמות אחת</small></div>
-        <ul><li>דמות אחת מצוירת</li><li>3 זירות לבחירה</li><li>טבלת שיאים</li><li>כל דמות נוספת: ₪22</li></ul>
+        <ul><li>דמות אחת מצוירת</li><li>6 זירות לבחירה</li><li>טבלת שיאים</li><li>כל דמות נוספת: ₪22, ומשתי דמויות יש 8 זירות</li></ul>
       </div>
       <div class="plan hot">
         <h3>חבילה</h3>
         <div class="price">₪229 <small>עד 12 דמויות</small></div>
-        <ul><li>עד 12 דמויות מצוירות</li><li>4 זירות לבחירה</li><li>טבלת שיאים וטורנירים</li><li>משתלם כבר מ־8 דמויות</li></ul>
+        <ul><li>עד 12 דמויות מצוירות</li><li>8 זירות לבחירה</li><li>טבלת שיאים וטורנירים</li><li>משתלם כבר מ־9 דמויות</li></ul>
       </div>
       <div class="plan">
         <h3>צוות גדול</h3>
         <div class="price">₪14 <small>לכל דמות מעבר ל־12</small></div>
-        <ul><li>החבילה ועוד כל דמות נוספת</li><li>למשל: 30 עובדים = ₪481</li><li>מתאים למשרדים ולמחלקות</li></ul>
+        <ul><li>החבילה, 8 זירות, ועוד כל דמות נוספת</li><li>למשל: 30 עובדים = ₪481</li><li>מתאים למשרדים ולמחלקות</li></ul>
       </div>
     </div>
     <div class="extras">
+      <div><b>זירה נוספת</b> מהגלריה: ₪9</div>
+      <div><b>כל 20 הזירות</b>: תוספת של ₪49, לא משנה כמה כבר כלולות</div>
       <div><b>זירה מותאמת</b> מתמונה שלכם: ₪35</div>
       <div><b>אקספרס</b>, מוכן תוך 48 שעות: +₪50</div>
       <div><b>תיקונים</b>: עד 2 סבבים לדמויות, כלול</div>
@@ -308,7 +316,8 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
         <div style="margin-top:14px">
           <label>אילו זירות? <span class="hint" id="scenehint" style="display:inline"></span></label>
           <div class="checks" id="scenechecks"></div>
-          <div class="hint">לא בחרתם? נבחר בשבילכם את הזירות המתאימות.</div>
+          <div class="sceneline"><span id="sceneinfo" role="status"></span><button type="button" id="allscenes"></button></div>
+          <div class="hint">לא בחרתם, או בחרתם פחות? נשלים בשבילכם את הזירות הכלולות.</div>
         </div>
         <div class="row" style="margin-top:14px">
           <div><label for="custom">זירות מותאמות מתמונה שלכם (₪35 לזירה)</label>
@@ -337,7 +346,7 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
         <div style="margin-top:12px;max-width:340px"><label for="heard">איך שמעתם עלינו? (לא חובה)</label><select id="heard"><option value="">בחרו…</option><option>פייסבוק או אינסטגרם</option><option>טיקטוק</option><option>חיפוש בגוגל</option><option>חבר, או משחק ששיחקתי</option><option>אחר</option></select></div>
       </fieldset>
 
-      <label class="consent full-only"><input type="checkbox" id="consent"> <span>אני מאשר/ת שכל מי שמופיע בתמונות (או ההורים שלו, אם הוא קטין) הסכים שנשתמש בתמונות שלו ליצירת דמות מצוירת במשחק. התמונות נשמרות בתיקייה פרטית ונמחקות עד 30 יום אחרי שהמשחק נמסר.</span></label>
+      <label class="consent full-only"><input type="checkbox" id="consent"> <span>אני מאשר/ת שכל מי שמופיע בתמונות (או ההורים שלו, אם הוא קטין) הסכים שנשתמש בתמונות שלו ליצירת דמות מצוירת במשחק. הדמויות מצוירות בעזרת כלי AI של גוגל, והתמונות מועלות אליו רק לצורך זה. התמונות נשמרות בתיקייה פרטית ונמחקות עד 30 יום אחרי שהמשחק נמסר.</span></label>
 
       <div class="err" id="err"></div>
 
@@ -365,10 +374,12 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
     <details><summary>כמה זמן לוקח?</summary><p>עד 5 ימי עסקים מרגע התשלום. צריכים מהר יותר? אקספרס תוך 48 שעות בתוספת ₪50.</p></details>
     <details><summary>איך משחקים?</summary><p>פותחים את הקישור בכל טלפון או מחשב. בכל שלב צריך למצוא את הדמות בתוך זירה ענקית, נגד השעון. הניקוד נשמר בטבלת שיאים משותפת לכל מי שקיבל את הקישור. אפשר גם להוסיף את המשחק למסך הבית כמו אפליקציה.</p></details>
     <details><summary>יש טורנירים?</summary><p>כן. פותחים טורניר עם שעת פתיחה וסגירה, בוחרים מי משתתף, וכולם רואים את הדירוג מתעדכן בזמן אמת. מושלם לתחרות שבועית בצוות או לערב משפחתי.</p></details>
-    <details><summary>מה קורה עם התמונות?</summary><p>התמונות נשמרות בתיקייה פרטית שרק אנחנו ניגשים אליה, משמשות רק ליצירת הדמויות, ונמחקות עד 30 יום אחרי המסירה. המשחק עצמו מוצג רק למי שקיבל את הקישור ולא מופיע במנועי חיפוש.</p></details>
+    <details><summary>מה קורה עם התמונות?</summary><p>התמונות נשמרות בתיקייה פרטית שרק אנחנו ניגשים אליה, משמשות רק ליצירת הדמויות, ונמחקות עד 30 יום אחרי המסירה. הדמויות מצוירות בעזרת כלי AI של גוגל, והתמונות מועלות אליו רק לצורך זה. המשחק עצמו מוצג רק למי שקיבל את הקישור ולא מופיע במנועי חיפוש.</p></details>
     <details><summary>ואם הדמות לא דומה?</summary><p>כלולים עד 2 סבבי תיקונים. תמונה ברורה של הפנים ושל הגוף עוזרת לנו לפגוע כבר בפעם הראשונה.</p></details>
     <details><summary>איך משלמים?</summary><p>אחרי שנבדוק את ההזמנה נשלח לכם במייל קישור לתשלום מאובטח, ותקבלו קבלה דיגיטלית. מהרגע שהתשלום עובר מתחילים לעבוד.</p></details>
     <details><summary>צריך להוריד אפליקציה?</summary><p>לא. המשחק נפתח מקישור, ואפשר להוסיף אותו למסך הבית כדי שייפתח כמו אפליקציה. <a href="#install">ככה עושים את זה</a>.</p></details>
+    <details><summary>כמה זירות מקבלים, ואפשר להוסיף?</summary><p>לדמות אחת 6 זירות, ומשתי דמויות ומעלה 8. כל זירה נוספת מהגלריה עולה ₪9, וכל 20 הזירות יחד ₪49 תוספת. זה גם הסכום הכי גבוה שתשלמו על זירות מהגלריה. אפשר להוסיף גם אחרי שקיבלתם את המשחק, באותם מחירים: הקישור והשיאים נשארים.</p></details>
+    <details><summary>משהו לא עובד במשחק. מה עושים?</summary><p>בתוך המשחק יש כפתור «משהו לא עובד?», ואפשר גם <a href="#report" class="openrep">לדווח מכאן</a>. השאירו מייל ונחזור אליכם. תקלות מתקנים בלי תשלום.</p></details>
     <details><summary>יש לי שאלה לפני שמזמינים</summary><p>בטופס ההזמנה בוחרים «עוד אין תמונות, או שיש שאלה», כותבים מה תרצו לדעת, ואנחנו חוזרים אליכם במייל.</p></details>
     <details><summary>אפשר דמויות של ילדים?</summary><p>כן, באישור ההורים. יש לנו גם זירות שמתאימות לילדים.</p></details>
   </div>
@@ -378,6 +389,12 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
 
 <footer>
   חפש׳תי © <span id="yr"></span> · שאלות? בחרו בטופס «עוד אין תמונות, או שיש שאלה» ונחזור אליכם
+  <div id="report"><button type="button" class="repbtn" id="repOpen" aria-expanded="false">🛠️ משהו לא עובד? דווחו לנו</button>
+    <form id="rep" hidden novalidate>
+      <label for="repMsg">מה קרה?</label><textarea id="repMsg" maxlength="1000" placeholder="מה ניסיתם לעשות, ומה קרה במקום"></textarea>
+      <label for="repMail">מייל, אם תרצו תשובה (לא חובה)</label><input type="email" id="repMail" maxlength="120" dir="ltr" autocomplete="email">
+      <button class="btn" type="submit" id="repSend">שליחת דיווח</button><p id="repOut" role="status"></p>
+    </form></div>
   <div class="privacy">האתר שומר מאיזה קישור או מודעה הגעתם, ועשוי להשתמש בכלי מדידה של גוגל ומטא, כדי לדעת אילו פרסומים עובדים.</div>
 </footer>
 
@@ -487,7 +504,11 @@ SCENES.forEach(([img, name]) => {
   $("scenechecks").appendChild(l);
 });
 
-function sceneLimit(n) { return n === 1 ? 3 : 4; }
+// scenes: how many are included, what an extra one costs, and the most anyone pays for all of them
+const SCENE_EXTRA = 9, SCENE_ALL = 49;
+function sceneLimit(n) { return n <= 1 ? 6 : 8; }
+function sceneCost(picked, lim) { return Math.min(Math.max(0, picked - lim) * SCENE_EXTRA, SCENE_ALL); }
+const sceneBoxes = () => [...document.querySelectorAll("input[name=scene]")];
 
 // pricing
 function basePrice(n) {
@@ -502,26 +523,36 @@ function calc() {
   const custom = +$("custom").value;
   const express = $("express").checked;
   const base = basePrice(n);
-  const total = base + custom * 35 + (express ? 50 : 0);
+  const lim = sceneLimit(n), boxes = sceneBoxes(), picked = boxes.filter((c) => c.checked).length;
+  const extra = Math.max(0, picked - lim), scost = sceneCost(picked, lim), capped = extra * SCENE_EXTRA >= SCENE_ALL;
+  const total = base + scost + custom * 35 + (express ? 50 : 0);
   const parts = [];
   if (n === 1) parts.push("דמות אחת");
   else if (n <= 12 && base === 229) parts.push(`${n} דמויות (חבילה)`);
   else if (n > 12) parts.push(`חבילה + ${n - 12} דמויות`);
   else parts.push(`${n} דמויות`);
-  if (n >= 6 && n < 8) parts.push(`עוד ${8 - n} ואתם בחבילה`);
-  if (n >= 8 && n < 12) parts.push(`אפשר להוסיף עוד ${12 - n} בלי תוספת`);
-  if (custom) parts.push(`${custom} זירות מותאמות`);
+  if (n >= 7 && n < 9) parts.push(n === 8 ? "עוד דמות אחת ואתם בחבילה" : `עוד ${9 - n} ואתם בחבילה`);
+  if (n >= 9 && n < 12) parts.push(`אפשר להוסיף עוד ${12 - n} בלי תוספת`);
+  if (scost) parts.push(picked === boxes.length ? `כל ${boxes.length} הזירות (₪${scost})` : extra === 1 ? `זירה נוספת (₪${scost})` : `${extra} זירות נוספות (₪${scost})`);
+  if (custom) parts.push(custom === 1 ? "זירה מותאמת (₪35)" : `${custom} זירות מותאמות (₪${custom * 35})`);
   if (express) parts.push("אקספרס");
   $("total").textContent = (inq ? "בערך " : "") + "₪" + total;
   $("break").textContent = parts.join(" · ");
-  const lim = sceneLimit(n);
-  $("scenehint").textContent = `(עד ${lim})`;
-  const checked = [...document.querySelectorAll('input[name=scene]:checked')];
-  document.querySelectorAll('input[name=scene]').forEach((c) => { c.disabled = !c.checked && checked.length >= lim; });
-  if (checked.length > lim) checked.slice(lim).forEach((c) => { c.checked = false; });
+  $("scenehint").textContent = `(${lim} כלולות במחיר)`;
+  $("sceneinfo").textContent = !picked ? "" : picked < lim ? `סימנתם ${picked} מתוך ${lim} כלולות`
+    : picked === lim ? `סימנתם ${lim}, כולן כלולות. כל זירה נוספת ב־₪${SCENE_EXTRA}`
+    : picked === boxes.length ? `כל ${boxes.length} הזירות, בתוספת ₪${scost}`
+    : capped ? `הגעתם ל־₪${SCENE_ALL}. שאר הזירות כבר בלי תוספת, אפשר לסמן הכול`
+    : `${extra === 1 ? "זירה נוספת" : extra + " זירות נוספות"}: ₪${scost}`;
+  $("allscenes").textContent = picked === boxes.length ? `להשאיר רק ${lim} כלולות` : capped ? "לסמן את כולן, בלי תוספת" : `לקחת את כל ${boxes.length} הזירות ב־₪${SCENE_ALL}`;
   $("add").style.display = n >= MAX_CHARS ? "none" : "";
   return { n, total, custom, express, inq };
 }
+$("allscenes").addEventListener("click", () => {
+  const boxes = sceneBoxes(), all = boxes.every((c) => c.checked), lim = sceneLimit(isInq() ? inqCount() : charEls().length);
+  boxes.forEach((c, i) => { c.checked = all ? i < lim : true; });
+  calc();
+});
 document.addEventListener("change", (e) => { if (e.target.name === "scene" || e.target.id === "custom" || e.target.id === "express") calc(); });
 
 // characters
@@ -623,6 +654,25 @@ function validate() {
   if (!$("consent").checked) return fail("נא לאשר שיש הסכמה של המצולמים", $("consent"));
   return true;
 }
+
+// problem reports
+const repShow = () => { $("rep").hidden = false; $("repOpen").setAttribute("aria-expanded", "true"); };
+$("repOpen").addEventListener("click", () => { if ($("rep").hidden) { repShow(); $("repMsg").focus(); } else { $("rep").hidden = true; $("repOpen").setAttribute("aria-expanded", "false"); } });
+document.querySelectorAll(".openrep").forEach((a) => a.addEventListener("click", repShow));
+if (location.hash === "#report") { repShow(); setTimeout(() => $("report").scrollIntoView({ block: "center" }), 400); }
+$("rep").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const message = $("repMsg").value.trim(), email = $("repMail").value.trim(), out = $("repOut");
+  if (message.length < 3) { out.textContent = "כתבו לנו במשפט מה קרה."; return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { out.textContent = "כתובת המייל לא נראית תקינה."; return; }
+  $("repSend").disabled = true; out.textContent = "שולח…";
+  try {
+    const r = await fetch(`${SB_URL}/functions/v1/chapesti-report`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY }, body: JSON.stringify({ place: "site", message, email, device: navigator.userAgent }) });
+    if (!r.ok) throw new Error(r.status);
+    $("repMsg").value = ""; out.textContent = email ? "תודה, קיבלנו. נחזור אליכם במייל." : "תודה, קיבלנו ונבדוק.";
+  } catch (e) { out.textContent = "השליחה לא הצליחה. נסו שוב בעוד רגע."; }
+  $("repSend").disabled = false;
+});
 
 let busy = false;
 $("f").addEventListener("submit", async (ev) => {
