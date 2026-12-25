@@ -215,7 +215,7 @@ p.ok{color:var(--green);font-weight:900}
       <button id="bInstall" hidden></button>
     </div>
     <div class="row">
-      <button class="small" id="bShare">📤 שלחו לחבר</button>
+      <button class="small" id="bShare">📤 שלחו דמו לחבר/ה</button>
       <button class="small" id="bOrder">🎁 רוצים משחק משלכם?</button>
     </div>
     <span hidden><button id="bPing"></button><button id="bNotif"></button><button id="bTourn"></button></span>
@@ -456,7 +456,7 @@ function finish(){if(G.ar)G.L=G.L0;const id=G.L.id,kk=CH.id+":"+id,sc=G.score,st
    <div class="tbl"><span>זמן כולל</span><span>${fmt(G.time)}</span><span>טעויות</span><span>${G.misses}</span><span>רמזים</span><span>${G.hints}</span></div>
    ${tid?`<button class="tban" data-act="tour">🏁 נספר בטורניר "${esc(tname)}"<small>לטבלת הטורניר</small></button>`:""}<div id="lbBox"></div>
    <div class="col">${noNext?"":`<button class="big" data-act="next">לשלב הבא ◀</button>`}
-   <div class="row"><button class="small" data-act="again">שוב</button><button class="small" data-act="levels">כל הזירות</button><button class="small" data-act="share">📤 שלחו לחבר</button></div></div>${offer()}`,
+   <div class="row"><button class="small" data-act="again">שוב</button><button class="small" data-act="levels">כל הזירות</button><button class="small" data-act="share">📤 שלחו דמו לחבר/ה</button></div></div>${offer()}`,
    a=>{if(a==="share"){share();return}if(a==="order"){goOrder("finish");return}closeOv();if(a==="tour"){G=null;renderLevels();show("levels");tView(tid);return}const nT=tid&&TOURN.find(t=>t.id===tid&&tState(t)==="live");
      if(a==="next"){const nx=PL[ix+1].id;startLevel(nx,nT&&tFits(nT,nx,CH.id)?tid:null)}else if(a==="again")startLevel(id,nT?tid:null);else{G=null;renderLevels();show("levels")}});lbP.catch(()=>{})}
 
