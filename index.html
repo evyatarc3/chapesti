@@ -490,7 +490,12 @@ $("customBtn").addEventListener("click", (ev) => {
 });
 $("icount").addEventListener("input", () => calc());
 let started = false;
-$("f").addEventListener("focusin", () => { if (started) return; started = true; track("InitiateCheckout", "begin_checkout", { lead_type: isInq() ? "inquiry" : "order" }); });
+// once per visit to the page, on the first touch of the form. "change" is needed too: iPhones don't focus a tapped checkbox or radio
+function formStarted() {
+  if (started) return; started = true;
+  setTimeout(() => track("InitiateCheckout", "begin_checkout", { lead_type: isInq() ? "inquiry" : "order", value: calc().total, currency: "ILS" }), 0);
+}
+["focusin", "change"].forEach((t) => $("f").addEventListener(t, formStarted));
 
 // gallery + scene checks
 SCENES.forEach(([img, name]) => {
