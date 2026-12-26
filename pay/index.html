@@ -9,7 +9,7 @@ h1{color:#15306b;font-size:28px;line-height:1.25;margin:0 0 10px}p{margin:10px 0
 .btn.alt{background:#15306b}.btn[disabled]{opacity:.6}small{display:block;color:#5d5a52;font-size:14px;margin-top:18px}a{color:#b81d1a}[hidden]{display:none!important}ul{list-style:none;padding:0}
 </style></head><body><main aria-live="polite">
 <h1 id="h">רגע, פותחים את התשלום…</h1><p id="p"></p><div class="sum" id="sum" hidden></div><div id="acts"></div>
-<small id="s" hidden>התשלום מאובטח ומתבצע דרך מורנינג, על שם STAT&amp;MORE, העסק שמפעיל את חפש׳תי. הקבלה מגיעה במייל.</small>
+<small id="s" hidden>התשלום מאובטח ומתבצע דרך Grow ומורנינג, על שם STAT&amp;MORE, העסק שמפעיל את חפש׳תי. הקבלה מגיעה במייל.</small>
 </main><script>
 const FN="https://mopbpvladinvzeoadwwe.supabase.co/functions/v1/chapesti-pay",OPEN="https://mrng.to/fRx1myfVqe",$=i=>document.getElementById(i),q=new URLSearchParams(location.search);
 const NAMES={100:"כרטיס אשראי",120:"ביט",150:"Google Pay",160:"Apple Pay"};
@@ -22,7 +22,7 @@ function done(d){say("התשלום התקבל, תודה! 🎉",d?`הזמנה ${d
 function manual(d){say("לתשלום",`הזמנה ${d.code}`);sum(d);$("p").textContent="";const u=document.createElement("ul");u.innerHTML=`<li>סכום לתשלום: <b>₪${d.amount}</b></li><li>בשדה "הערה": <b dir="ltr">${d.code}</b></li>`;$("acts").append("בדף שייפתח כותבים:",u);add("לתשלום מאובטח",OPEN)}
 async function go(group,b){const bs=[...document.querySelectorAll(".btn")];bs.forEach(x=>x.disabled=true);if(b)b.textContent="פותחים…";try{const d=await call({id,group});if(d.paid)return done(d);if(d.url){location.href=d.url;return}manual(d)}catch(e){oops()}}
 function oops(){say("לא הצלחנו לפתוח את התשלום","ההזמנה שלכם שמורה. בדקו את החיבור ונסו שוב.");add("לנסות שוב",()=>start())}
-function choose(d){say("לתשלום",`הזמנה ${d.code}`);sum(d);d.groups.forEach((g,i)=>add(d.groups.length>1?NAMES[g]||"תשלום":"לתשלום מאובטח",b=>go(g,b),i>0))}
+function choose(d){say("לתשלום",`הזמנה ${d.code}`);sum(d);const gs=d.groups.filter(g=>g!==160||(window.ApplePaySession&&ApplePaySession.canMakePayments()));if(!gs.length)gs.push(100);gs.forEach((g,i)=>add(gs.length>1?NAMES[g]||"תשלום":"לתשלום מאובטח",b=>go(g,b),i>0))}
 async function start(){if(!id){say("אין כאן הזמנה פתוחה","פתחו את הקישור לתשלום שקיבלתם, או התחילו הזמנה חדשה.");add("להזמנה","../#order");return}
  try{const d=await call({id});if(d.none){say("לא מצאנו את ההזמנה","אם כבר הזמנתם, דווחו לנו ונבדוק.");add("לדווח","../#report");return}if(d.paid)return done(d);d.manual?manual(d):choose(d)}catch(e){oops()}}
 async function back(){say("תודה! מאמתים את התשלום…","זה לוקח כמה שניות.");for(let i=0;i<8;i++){try{const d=await call({id});if(d.paid)return done(d)}catch(e){}await new Promise(r=>setTimeout(r,2500))}
