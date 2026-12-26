@@ -85,6 +85,9 @@ $("#gT").textContent=PACK.title||"חפש׳תי";$("#gS").textContent=PACK.subtit
 /* nav + toggles */''')
 i=s.index('if("serviceWorker" in navigator&&location.protocol');j=s.index('/* debug',i);s=s[:i]+s[j:]
 R('if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message"','if(false)navigator.serviceWorker.addEventListener("message"')
+# --- back button, reload and timer fixes, shared with the demo
+from stability import apply
+s=apply(s)
 # --- loader: decrypt the pack with the key that is only in the link, then start the game
 i=s.rindex('<script>');s=s[:i]+'<div id="load">טוענים את המשחק…</div>\n<script type="text/plain" id="game">'+s[i+8:]
 s=s.replace('</body>','''<script>

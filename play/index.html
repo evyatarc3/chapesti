@@ -313,7 +313,7 @@ let AC=null,musT=null,musStep=0,master=null;
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}catch(e){}}
   if(AC&&AC.state!=="running"){try{AC.resume()}catch(e){}}return AC}
 // phones: audio must be unlocked inside a real touch, and iOS mutes web audio with the silent switch unless the session is "playback"
-function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+function unlockAudio(){if(AC&&AC.state==="running"){if(save.mus&&!musT&&document.getElementById("play").classList.contains("on"))musicOn();return}try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
   const a=ac();if(!a)return;try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}
   if(save.mus&&document.getElementById("play").classList.contains("on"))musicOn()}
 ["touchend","pointerup","click","keydown"].forEach(ev=>window.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
@@ -339,7 +339,22 @@ function musicOff(){clearInterval(musT);musT=null}
 
 /* ===================== helpers ===================== */
 const $=s=>document.querySelector(s);
-function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="home"&&typeof tBanner==="function"){TENTER=null;tBanner()}renderBell();if(id!=="play"&&heldPop){const h=heldPop;heldPop=null;setTimeout(()=>pop(h,feedPanel),900)}if(id==="play")musicOn();else musicOff()}
+/* nav: every screen is a history entry, so "back" on the phone stays inside the game. The history is only ever
+   changed in navSync, one step at a time, until its depth matches the screen that is showing. */
+const DEPTH={home:0,chars:1,levels:2,play:3},NAVK=KEY+"_nav";
+const histAt=()=>(history.state&&history.state.d)||0,curScreen=()=>document.querySelector(".screen.on").id;
+let navAt=histAt(),navBusy=0,navT=-1e4;
+function navSync(){if(navBusy)return;const d=DEPTH[curScreen()];
+  if(d>navAt){while(navAt<d)history.pushState({d:++navAt},"")}
+  else if(d<navAt){navBusy=setTimeout(navDone,800);history.go(d-navAt)}}
+function navDone(){clearTimeout(navBusy);navBusy=0;navAt=histAt();navSync()}
+window.addEventListener("popstate",()=>{if(navBusy){navDone();return}
+  const was=navAt;navAt=histAt();const cur=curScreen();
+  if(navAt<was){if($("#ov").classList.contains("on")){const b=cur==="play"&&$("#panel").querySelector('[data-act="stay"],[data-act="levels"]');if(b)b.click();else closeOv()}
+    else if(cur==="play")$("#bQuit").click();
+    else if(cur!=="home")show(cur==="levels"?"chars":"home")}
+  navSync()});
+function show(id){navT=performance.now();document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="home"&&typeof tBanner==="function"){TENTER=null;tBanner()}renderBell();if(id!=="play"&&heldPop){const h=heldPop;heldPop=null;setTimeout(()=>pop(h,feedPanel),900)}if(id==="play")musicOn();else musicOff();try{sessionStorage.setItem(NAVK,JSON.stringify({s:id,c:CH.id}))}catch(e){}navSync()}
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];
   if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function fmt(s){s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
@@ -365,7 +380,7 @@ let k=1,tx=0,ty=0,kMin=.2;const kMax=5;
 function vsize(){return[vp.clientWidth,vp.clientHeight]}
 function clamp(){const[vw,vh]=vsize();k=Math.min(kMax,Math.max(kMin,k));const w=W*k,h=H*k;
   tx=w<=vw?(vw-w)/2:Math.min(0,Math.max(vw-w,tx));ty=h<=vh?(vh-h)/2:Math.min(0,Math.max(vh-h,ty))}
-function apply(){clamp();world.style.transform=`translate(${tx}px,${ty}px) scale(${k})`}
+let drawQ=0;function apply(){clamp();if(!drawQ)drawQ=requestAnimationFrame(()=>{drawQ=0;world.style.transform=`translate(${tx}px,${ty}px) scale(${k})`})}
 function fit(){const[vw,vh]=vsize();kMin=Math.min(vw/W,vh/H);k=kMin;tx=(vw-W*k)/2;ty=(vh-H*k)/2;apply()}
 function zoomAt(cx,cy,nk){nk=Math.min(kMax,Math.max(kMin,nk));const wx=(cx-tx)/k,wy=(cy-ty)/k;k=nk;tx=cx-wx*k;ty=cy-wy*k;apply()}
 function toWorld(cx,cy){const r=vp.getBoundingClientRect();return[(cx-r.left-tx)/k,(cy-r.top-ty)/k]}
@@ -411,7 +426,10 @@ function drawAv(){const s=G.spot;av.src=s.src;av.style.left=(s.x-s.w/2)+"px";av.
 function startLevel(id,tid){const AR=id===0,L=AR?ARENA_R:LEVELS.find(l=>l.id===id);const T=tid&&typeof TOURN!=="undefined"?TOURN.find(t=>t.id===tid):null;
   G={L,round:0,score:0,misses:0,hints:0,time:0,roundStart:0,rMiss:0,rHint:0,running:false,last:null,spot:null,rows:[],rand:MODE_R,ar:AR,L0:L,mult:(MODE_R?1.5:1)*(AR?1.5:1),nR:MODE_R||AR?5:ROUNDS,who:null,tid:T?T.id:null,tname:T?T.name:""};$("#who").style.display="none";
   $("#lvName").textContent=(T?"🏁 ":"")+L.name;if(!AR)$("#scene").src=sceneImg(L);show("play");
-  requestAnimationFrame(()=>{fit();newRound(true)})}
+  const g=G,im=$("#scene");hud();fit();im.style.visibility=AR?"":"hidden";if(AR){newRound(true);return}
+  av.style.display="none";let begun=false;const go=()=>{if(begun||G!==g)return;begun=true;clearTimeout(slow);if(g.asking){setTimeout(()=>{begun=false;go()},200);return}im.style.visibility="";av.style.display="";fit();newRound(true)};
+  const slow=setTimeout(()=>{if(G===g&&!begun){clearTimeout(toastT);$("#toast").textContent="הזירה נטענת…";$("#toast").className="on"}},350);
+  (im.decode?im.decode():Promise.reject()).then(go,()=>{if(im.complete)go();else{im.onload=im.onerror=()=>{im.onload=im.onerror=null;go()}}})}
 function pickWho(){if(!G.bag||!G.bag.length){G.bag=[...CHARS].sort(()=>Math.random()-.5);if(G.who&&G.bag.length>1&&G.bag[0].id===G.who.id)G.bag.push(G.bag.shift())}const c=G.bag.shift();G.who=c;POSES=c.poses;showWho(c)}
 function showWho(c){
   const w=$("#who");w.innerHTML=`<img src="${c.poses[0][0]}" alt=""><span><small>מחפשים את</small>${esc(c.name)}</span>`;w.style.display="flex";w.classList.remove("pop");void w.offsetWidth;w.classList.add("pop")}
@@ -430,7 +448,7 @@ function hud(){$("#tm").textContent=fmt(G.time);$("#sc").textContent=G.score;
 setInterval(()=>{if(!G||!G.running||document.hidden){if(G)G.tick=performance.now();return}
   const n=performance.now(),d=(n-G.tick)/1000;G.tick=n;G.time+=d;G.rTime+=d;$("#tm").textContent=fmt(G.time)},250);
 function roundScore(){return Math.max(50,Math.round(1000-8*G.rTime-120*G.rMiss-200*G.rHint))}
-function onTap(cx,cy){if(!G||!G.running)return;ac();const[wx,wy]=toWorld(cx,cy),s=G.spot,pad=Math.max(5,14/k);
+function onTap(cx,cy){if(!G||!G.running||performance.now()-navT<350)return;ac();const[wx,wy]=toWorld(cx,cy),s=G.spot,pad=Math.max(5,14/k);
   if(wx>=s.x-s.w/2-pad&&wx<=s.x+s.w/2+pad&&wy>=s.y-s.h-pad&&wy<=s.y+pad){found()}
   else{G.rMiss++;G.misses++;SFX.miss();if(navigator.vibrate)navigator.vibrate(60);
     const m=document.createElement("div");m.className="miss";m.textContent="✗";m.style.left=wx+"px";m.style.top=wy+"px";m.style.fontSize=(46/k)+"px";
@@ -438,7 +456,7 @@ function onTap(cx,cy){if(!G||!G.running)return;ac();const[wx,wy]=toWorld(cx,cy),
 function found(){G.running=false;clearHints();const pts=Math.round(roundScore()*G.mult);G.score+=pts;G.rows.push({t:G.rTime,pts});SFX.found();if(navigator.vibrate)navigator.vibrate([40,40,90]);
   av.classList.add("found");const s=G.spot;flyTo(s.x,s.y-s.h/2,Math.max(k,Math.min(2.6,vsize()[1]*.38/s.h)));
   toast("מצאתם! ‎+"+pts,"good");G.round++;hud();
-  setTimeout(()=>{if(!G)return;if(G.round>=G.nR)finish();else newRound(false)},1900)}
+  const g=G;g.next=()=>{if(G!==g)return;if(g.asking){g.due=true;return}g.due=false;if(g.round>=g.nR)finish();else newRound(false)};setTimeout(g.next,1900)}
 function finish(){if(G.ar)G.L=G.L0;const id=G.L.id,kk=CH.id+":"+id,sc=G.score,st=starsFor(Math.round(sc*ROUNDS/(G.nR*G.mult))),prev=save.best[kk]||0,rec=sc>prev;
   if(rec){save.best[kk]=sc}save.stars[kk]=Math.max(save.stars[kk]||0,st);persist();SFX.win();const tid=G.tid,tname=G.tname;const lbP=lbFinish(id,sc,G.time,prev,tid);
   for(let i=0;i<st;i++)setTimeout(()=>SFX.star(i),900+i*250);
@@ -466,7 +484,7 @@ $("#bFit").onclick=()=>{SFX.tap();flyTo(W/2,H/2,kMin,350)};
 
 /* toast + overlay */
 let toastT;function toast(msg,cls=""){const t=$("#toast");t.textContent=msg;t.className="on "+cls;clearTimeout(toastT);toastT=setTimeout(()=>t.className="",1700)}
-let ovCb=null,ovX=false;function overlay(html,cb){$("#panel").innerHTML=html;ovCb=cb;ovX=false;$("#ov").classList.add("on")}
+let ovCb=null,ovX=false;function overlay(html,cb){$("#panel").innerHTML=html;ovCb=cb;ovX=false;navT=performance.now();$("#ov").classList.add("on")}
 function tOv(html,cb){overlay(`<button class="ovx" data-act="__x" aria-label="סגירה">✕</button>`+html,a=>{if(a==="__x"){closeOv();return}cb(a)});ovX=true}
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov"&&ovX)closeOv()});
 function closeOv(){$("#ov").classList.remove("on")}
@@ -484,6 +502,7 @@ function repPanel(p){p=p||{};tOv(`<h3>משהו לא עובד?</h3><div class="re
   catch(x){if($("#ro"))$("#ro").textContent="השליחה לא הצליחה. בדקו את החיבור ונסו שוב."}repPanel.b=false})}
 $("#bRep").onclick=()=>{ac();SFX.tap();repPanel()};
 $("#gT").textContent=PACK.title||"חפש׳תי";$("#gS").textContent=PACK.subtitle||"הם מתחבאים ברחבי הארץ. מצאו אותם!";document.title=(PACK.title||"חפש׳תי");
+window.addEventListener("click",e=>{if(e.isTrusted&&performance.now()-navT<350){e.stopPropagation();e.preventDefault()}},true);
 /* nav + toggles */
 $("#bPlay").onclick=()=>{ac();SFX.tap();renderChars();show("chars")};
 function renderChars(){const g=$("#cgrid");g.innerHTML="";if(typeof TENTER!=="undefined"&&TENTER)setTimeout(tStripChars,0);{let tot=0;LEVELS.forEach(L=>tot+=save.best["random:"+L.id]||0);const fs=[...CHARS].sort(()=>Math.random()-.5).slice(0,3);
@@ -766,9 +785,9 @@ if(false)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.dat
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(inboxCheck,600)});
 ["#bLb1","#bLb2"].forEach(s=>$(s).onclick=()=>{ac();SFX.tap();lbBoard()});
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{SFX.tap();show(b.dataset.go)});
-$("#bQuit").onclick=()=>{SFX.tap();if(!G)return;const was=G.running;G.running=false;
+$("#bQuit").onclick=()=>{SFX.tap();if(!G)return;const was=G.running;G.running=false;G.asking=true;
   overlay(`<h3>לצאת מהשלב?</h3><p>הניקוד של השלב הזה לא יישמר.</p><div class="col"><button class="big" data-act="stay">להמשיך לחפש</button><button class="small" data-act="quit">יציאה</button></div>`,
-  a=>{closeOv();if(a==="quit"){G=null;renderLevels();show("levels")}else if(G){G.running=was;G.tick=performance.now()}})};
+  a=>{closeOv();if(a==="quit"){G=null;renderLevels();show("levels")}else if(G){G.asking=false;G.running=was;G.tick=performance.now();if(G.due)G.next()}})};
 $("#bHow").onclick=()=>{ac();SFX.tap();overlay(`<h3>איך משחקים?</h3>
   <ul class="how"><li>בוחרים את מי מחפשים, והדמות מסתתרת בכל זירה בתוך הקהל. <b>שלוש פעמים</b>, כל פעם במקום אחר.</li>
   <li>צבטו כדי להגדיל, גררו כדי לזוז, והקישו על הדמות כשמצאתם.</li>
@@ -799,6 +818,8 @@ $("#bInstall").onclick=()=>{ac();SFX.tap();const st="text-align:right;margin:6px
    <li>גוללים ובוחרים «הוספה למסך הבית» ואז «הוספה».</li></ol>
    <div class="col">${deferred?`<button class="big" data-act="go">התקנה עכשיו</button>`:""}<button class="small" data-act="ok">סגירה</button></div>`,
    async a=>{closeOv();if(a==="go"&&deferred){deferred.prompt();await deferred.userChoice;deferred=null}})};
+if(histAt()){try{const n=JSON.parse(sessionStorage.getItem(NAVK)||"null");
+  if(n&&n.s!=="home"){renderChars();if(n.s!=="chars"&&(n.c==="random"?CHARS.length>1:CHARS.some(c=>c.id===n.c))){setChar(n.c);renderLevels();show("levels")}else show("chars")}}catch(e){}navSync()}
 /* debug: ?debug=N shows zones and sample placements for level N */
 const dbg=new URLSearchParams(location.search).get("debug");
 if(dbg){const L=LEVELS.find(l=>l.id==dbg);startLevel(L.id);setTimeout(()=>{G.running=false;

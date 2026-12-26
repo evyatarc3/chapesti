@@ -7,6 +7,7 @@
 | `cut_sheet.py` | חותך גיליון תנוחות (רקע אחיד) לקובצי PNG שקופים באותו קנה מידה |
 | `build_game.py` | בונה משחק לקוח מוצפן, ומדפיס קישור ופקודת SQL להפעלת טבלת השיאים |
 | `make_engine.py` | בונה מחדש את `play/index.html` מתוך משחק המקור. נדרש רק כשמשנים את המשחק עצמו |
+| `stability.py` | תיקוני ניווט ויציבות (כפתור חזרה, רענון, טיימרים). `make_engine.py` מחיל אותם בכל בנייה, והדמו תוקן איתו פעם אחת |
 
 התקנה: `pip install pillow cryptography opencv-python-headless numpy`
 
