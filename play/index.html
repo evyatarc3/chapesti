@@ -343,7 +343,9 @@ const $=s=>document.querySelector(s);
    changed in navSync, one step at a time, until its depth matches the screen that is showing. */
 const SCR=[...document.querySelectorAll(".screen")].map(x=>x.id),DEPTH=Object.fromEntries(SCR.map((x,i)=>[x,i])),NAVK=KEY+"_nav";
 const histAt=()=>(history.state&&history.state.d)||0,curScreen=()=>document.querySelector(".screen.on").id;
-let navAt=histAt(),navBusy=0,navT=-1e4;
+let navAt=histAt(),navBusy=0,navT=-1e4,tapX=-999,tapY=-999;
+const again=(x,y)=>performance.now()-navT<350&&Math.hypot(x-tapX,y-tapY)<40; // second tap of a double tap, after the screen changed
+
 function navSync(){if(navBusy)return;const d=DEPTH[curScreen()];
   if(d>navAt){while(navAt<d)history.pushState({d:++navAt},"")}
   else if(d<navAt){navBusy=setTimeout(navDone,800);history.go(d-navAt)}}
@@ -354,7 +356,7 @@ window.addEventListener("popstate",()=>{if(navBusy){navDone();return}
     else if(cur==="play")$("#bQuit").click();
     else if(cur!=="home")show(SCR[DEPTH[cur]-1])}
   navSync()});
-function show(id){navT=performance.now();document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="home"&&typeof tBanner==="function"){TENTER=null;tBanner()}renderBell();if(id!=="play"&&heldPop){const h=heldPop;heldPop=null;setTimeout(()=>pop(h,feedPanel),900)}if(id==="play")musicOn();else musicOff();try{sessionStorage.setItem(NAVK,JSON.stringify({s:id,c:typeof CH==="undefined"?null:CH.id}))}catch(e){}navSync()}
+function show(id){navT=performance.now();document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="home"&&typeof tBanner==="function"){TENTER=null;tBanner()}renderBell();if(id!=="play"&&heldPop){const h=heldPop;heldPop=null;setTimeout(()=>pop(h,feedPanel),900)}if(id==="play")musicOn();else musicOff();if(id==="levels")setTimeout(()=>warm(openArenas().slice(0,3),"levels"),500);try{sessionStorage.setItem(NAVK,JSON.stringify({s:id,c:typeof CH==="undefined"?null:CH.id}))}catch(e){}navSync()}
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];
   if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function fmt(s){s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
@@ -366,11 +368,11 @@ const ARENA_R={id:0,name:"זירה בהפתעה",area:"בכל הארץ",zones:[]
 function renderLevels(){setTimeout(tMarkLevels,0);$("#lvTitle").textContent=MODE_R?"מצב הפתעה 🎲":"איפה "+CH.name+"?";const g=$("#grid");g.innerHTML="";let tot=0;
   {const k=CH.id+":0",b=save.best[k]||0;tot+=b;const th=[...LEVELS].sort(()=>Math.random()-.5).slice(0,4);
    const c=document.createElement("button");c.className="card arnd";c.dataset.lv=0;
-   c.innerHTML=`<div class="mos">${th.map(L=>`<img src="${thumbImg(L)}" alt="">`).join("")}<span class="dice">🎲</span></div><div class="info"><b>${MODE_R?"הפתעה בתוך הפתעה":"זירה בהפתעה"}</b><small>${MODE_R?"כל סיבוב דמות אחרת בזירה אחרת · ×2.25":"כל סיבוב זירה אחרת · 5 סיבובים · ×1.5"}${b?" · שיא "+b:""}</small><div class="stars">${starHTML(save.stars[k]||0)}</div></div>`;
+   c.innerHTML=`<div class="mos">${th.map(L=>`<img loading="lazy" src="${thumbImg(L)}" alt="">`).join("")}<span class="dice">🎲</span></div><div class="info"><b>${MODE_R?"הפתעה בתוך הפתעה":"זירה בהפתעה"}</b><small>${MODE_R?"כל סיבוב דמות אחרת בזירה אחרת · ×2.25":"כל סיבוב זירה אחרת · 5 סיבובים · ×1.5"}${b?" · שיא "+b:""}</small><div class="stars">${starHTML(save.stars[k]||0)}</div></div>`;
    c.onclick=()=>{ac();SFX.tap();levelClick(0)};g.appendChild(c)}
   LEVELS.forEach(L=>{const lock=false,k=CH.id+":"+L.id,b=save.best[k]||0;tot+=b;
     const c=document.createElement("button");c.className="card"+(lock?" lock":"");
-    c.innerHTML=`<img src="${thumbImg(L)}" alt=""><div class="info"><b>${L.name}</b><small>${L.area}${b?" · שיא "+b:""}</small><div class="stars">${starHTML(save.stars[k]||0)}</div></div>`;
+    c.innerHTML=`<img loading="lazy" src="${thumbImg(L)}" alt=""><div class="info"><b>${L.name}</b><small>${L.area}${b?" · שיא "+b:""}</small><div class="stars">${starHTML(save.stars[k]||0)}</div></div>`;
     c.dataset.lv=L.id;c.onclick=()=>{ac();if(lock){SFX.miss();return}SFX.tap();levelClick(L.id)};g.appendChild(c)});
   $("#total").textContent=tot?("סה״כ "+tot):""}
 
@@ -423,22 +425,34 @@ function place(L,scale){ // random foot point inside a zone; returns sprite rect
   return{x:W/2,y:H*.8,w:120*.518,h:120,src:POSES[0][0],flip:false}}
 function drawAv(){const s=G.spot;av.src=s.src;av.style.left=(s.x-s.w/2)+"px";av.style.top=(s.y-s.h)+"px";av.style.width=s.w+"px";av.style.height=s.h+"px";
   av.style.setProperty("--flip",s.flip?"scaleX(-1)":"scaleX(1)");av.style.transform="var(--flip)";av.classList.remove("found")}
+/* arena pictures */
+const sceneSrc=sceneImg,thumbSrc=thumbImg,midSrc=L=>L.img?null:`img/m${L.id}.webp`;
+function fetchPic(src){const x=new Image();x.decoding="async";x.alt="";x.className="scene";if(curScreen()==="play")x.fetchPriority="high";
+  const loaded=new Promise((r,j)=>{x.onload=()=>r(x);x.onerror=j});x.src=src;loaded.catch(()=>{});
+  return loaded.then(()=>x.decode?x.decode().then(()=>x,()=>x):x)}
+let picN=0;function loadScene(L,cb){const n=++picN,mid=midSrc(L),full=sceneSrc(L);let sharp=!mid;
+  const put=x=>{const o=$("#scene");x.id="scene";o.replaceWith(x)};
+  $("#scene").style.visibility="hidden";world.style.background=`url("${thumbSrc(L)}") 0 0/100% 100% no-repeat`;
+  fetchPic(mid||full).catch(()=>{sharp=true;return fetchPic(full)}).then(x=>{if(n===picN)put(x)},()=>{sharp=true}).then(()=>{if(n!==picN)return;cb();
+    (sharp?Promise.resolve():fetchPic(full).then(x=>{if(n===picN)put(x)})).catch(()=>{}).then(()=>{if(n===picN){const P=openArenas(),i=P.findIndex(l=>l.id===L.id);warm(P.slice(i+1,i+2))}})})}
+const openArenas=()=>typeof isOpen==="function"?LEVELS.filter(isOpen):LEVELS,warmed=new Set();
+async function warm(list,onlyIn){for(const L of list){const u=midSrc(L);if(!u||warmed.has(u))continue;if(onlyIn&&curScreen()!==onlyIn)return;warmed.add(u);try{await fetchPic(u)}catch(e){warmed.delete(u)}}}
 function startLevel(id,tid){const AR=id===0,L=AR?ARENA_R:LEVELS.find(l=>l.id===id);const T=tid&&typeof TOURN!=="undefined"?TOURN.find(t=>t.id===tid):null;
   G={L,round:0,score:0,misses:0,hints:0,time:0,roundStart:0,rMiss:0,rHint:0,running:false,last:null,spot:null,rows:[],rand:MODE_R,ar:AR,L0:L,mult:(MODE_R?1.5:1)*(AR?1.5:1),nR:MODE_R||AR?5:ROUNDS,who:null,tid:T?T.id:null,tname:T?T.name:""};$("#who").style.display="none";
-  $("#lvName").textContent=(T?"🏁 ":"")+L.name;if(!AR)$("#scene").src=sceneImg(L);show("play");
-  const g=G,im=$("#scene");hud();fit();im.style.visibility=AR?"":"hidden";if(AR){newRound(true);return}
-  av.style.display="none";let begun=false;const go=()=>{if(begun||G!==g)return;begun=true;clearTimeout(slow);if(g.asking){setTimeout(()=>{begun=false;go()},200);return}im.style.visibility="";av.style.display="";fit();newRound(true)};
-  const slow=setTimeout(()=>{if(G===g&&!begun){clearTimeout(toastT);$("#toast").textContent="הזירה נטענת…";$("#toast").className="on"}},350);
-  (im.decode?im.decode():Promise.reject()).then(go,()=>{if(im.complete)go();else{im.onload=im.onerror=()=>{im.onload=im.onerror=null;go()}}})}
+  $("#lvName").textContent=(T?"🏁 ":"")+L.name;show("play");
+  const g=G;hud();fit();if(AR){newRound(true);return}
+  av.style.display="none";const go=()=>{clearTimeout(slow);if(G!==g)return;if(g.asking){setTimeout(go,200);return}av.style.display="";fit();newRound(true)};
+  const slow=setTimeout(()=>{if(G===g){clearTimeout(toastT);$("#toast").textContent="עוד רגע מתחילים…";$("#toast").className="on"}},400);
+  loadScene(L,go)}
 function pickWho(){if(!G.bag||!G.bag.length){G.bag=[...CHARS].sort(()=>Math.random()-.5);if(G.who&&G.bag.length>1&&G.bag[0].id===G.who.id)G.bag.push(G.bag.shift())}const c=G.bag.shift();G.who=c;POSES=c.poses;showWho(c)}
 function showWho(c){
   const w=$("#who");w.innerHTML=`<img src="${c.poses[0][0]}" alt=""><span><small>מחפשים את</small>${esc(c.name)}</span>`;w.style.display="flex";w.classList.remove("pop");void w.offsetWidth;w.classList.add("pop")}
 function pickArena(){if(!G.abag||!G.abag.length){G.abag=[...LEVELS].sort(()=>Math.random()-.5);if(G.L&&G.abag[0].id===G.L.id)G.abag.push(G.abag.shift())}return G.abag.shift()}
 function newRound(first){if(!G.ar){newRound2(first);return}
-  const L=pickArena(),img=$("#scene"),g=G;G.L=L;G.running=false;clearHints();av.style.display="none";
+  const L=pickArena(),g=G;G.L=L;G.running=false;clearHints();av.style.display="none";
   $("#lvName").textContent=(G.tid?"🏁 ":"")+"🎲 "+L.name;
   const go=()=>{if(G!==g)return;av.style.display="";fit();newRound2(first,true)};
-  img.onload=()=>{img.onload=null;go()};img.onerror=()=>{img.onerror=null;go()};img.src=sceneImg(L)}
+  loadScene(L,go)}
 function newRound2(first,arenaNew){clearHints();if(G.rand)pickWho();else if(first)showWho(CH);G.spot=place(G.L,ROUND_SCALE[Math.min(2,G.round)]*(G.round>2?1-.08*(G.round-2):1));G.last={x:G.spot.x,y:G.spot.y};drawAv();
   G.rMiss=0;G.rHint=0;G.rTime=0;G.running=true;G.tick=performance.now();hud();
   const where=arenaNew?" ב"+G.L.name:"";
@@ -448,7 +462,7 @@ function hud(){$("#tm").textContent=fmt(G.time);$("#sc").textContent=G.score;
 setInterval(()=>{if(!G||!G.running||document.hidden){if(G)G.tick=performance.now();return}
   const n=performance.now(),d=(n-G.tick)/1000;G.tick=n;G.time+=d;G.rTime+=d;$("#tm").textContent=fmt(G.time)},250);
 function roundScore(){return Math.max(50,Math.round(1000-8*G.rTime-120*G.rMiss-200*G.rHint))}
-function onTap(cx,cy){if(!G||!G.running||performance.now()-navT<350)return;ac();const[wx,wy]=toWorld(cx,cy),s=G.spot,pad=Math.max(5,14/k);
+function onTap(cx,cy){if(!G||!G.running||again(cx,cy))return;ac();const[wx,wy]=toWorld(cx,cy),s=G.spot,pad=Math.max(5,14/k);
   if(wx>=s.x-s.w/2-pad&&wx<=s.x+s.w/2+pad&&wy>=s.y-s.h-pad&&wy<=s.y+pad){found()}
   else{G.rMiss++;G.misses++;SFX.miss();if(navigator.vibrate)navigator.vibrate(60);
     const m=document.createElement("div");m.className="miss";m.textContent="✗";m.style.left=wx+"px";m.style.top=wy+"px";m.style.fontSize=(46/k)+"px";
@@ -490,7 +504,7 @@ $("#ov").addEventListener("click",e=>{if(e.target.id==="ov"&&ovX)closeOv()});
 function closeOv(){$("#ov").classList.remove("on")}
 $("#panel").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&ovCb){SFX.tap();ovCb(b.dataset.act)}});
 
-window.addEventListener("click",e=>{if(e.isTrusted&&performance.now()-navT<350){e.stopPropagation();e.preventDefault()}},true);
+window.addEventListener("click",e=>{if(!e.isTrusted)return;if(again(e.clientX,e.clientY)){e.stopPropagation();e.preventDefault()}tapX=e.clientX;tapY=e.clientY},true);
 /* sharing: ALWAYS the public demo with the fixed demo characters. Never this page's address, it opens the customer's private game. */
 async function shareDemo(){const t="שיחקתי בחפש׳תי, משחק שבו מחפשים אנשים שמתחבאים בתוך קהל. נסו למצוא את נועה:";
   if(navigator.share){try{await navigator.share({title:"חפש׳תי",text:t,url:DEMO})}catch(e){}return}

@@ -8,6 +8,9 @@ def R(a,b,n=1):
 def cut(a,b,new):
     global s
     i=s.index(a);j=s.index(b,i);s=s[:i]+new+s[j:]
+# --- back button, reload, timer and picture loading fixes, shared by all the games
+from stability import apply
+s=apply(s)
 # --- data comes from the decrypted pack, never from this file
 cut('const CHARS=[','// shared leaderboard','''const PACK=window.PACK,DEMO="https://chapesti.co.il/demo/?utm_source=game&utm_medium=share",ORDER="https://chapesti.co.il/?utm_source=game&utm_medium=order#order";
 const CHARS=PACK.characters;
@@ -23,10 +26,9 @@ R('headers:{apikey:LB.key,Authorization:"Bearer "+LB.key,"Content-Type":"applica
 R('const sbH=()=>({','const sbH=()=>({"x-game":PACK.token,')
 s=s.replace('hapesti_tournament','chapesti_tournament')
 # --- images
-R('`<img src="img/t${L.id}.jpg" alt="">`','`<img src="${thumbImg(L)}" alt="">`')
-R('<img src="img/t${L.id}.jpg" alt=""><span class="n">${L.id}</span>','<img src="${thumbImg(L)}" alt="">')
-R('$("#scene").src=`img/s${id}.jpg`','$("#scene").src=sceneImg(L)')
-R('img.src=`img/s${L.id}.jpg`','img.src=sceneImg(L)')
+R('const sceneSrc=L=>`img/s${L.id}.jpg`,thumbSrc=L=>`img/t${L.id}.jpg`,midSrc=L=>`img/m${L.id}.webp`;','const sceneSrc=sceneImg,thumbSrc=thumbImg,midSrc=L=>L.img?null:`img/m${L.id}.webp`;')
+R('`<img loading="lazy" src="img/t${L.id}.jpg" alt="">`','`<img loading="lazy" src="${thumbImg(L)}" alt="">`')
+R('<img loading="lazy" src="img/t${L.id}.jpg" alt=""><span class="n">${L.id}</span>','<img loading="lazy" src="${thumbImg(L)}" alt="">')
 # --- head
 R('<title>חפש׳תי</title>','''<title>חפש׳תי</title>
 <meta name="robots" content="noindex,nofollow">
@@ -85,9 +87,6 @@ $("#gT").textContent=PACK.title||"חפש׳תי";$("#gS").textContent=PACK.subtit
 /* nav + toggles */''')
 i=s.index('if("serviceWorker" in navigator&&location.protocol');j=s.index('/* debug',i);s=s[:i]+s[j:]
 R('if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message"','if(false)navigator.serviceWorker.addEventListener("message"')
-# --- back button, reload and timer fixes, shared with the demo
-from stability import apply
-s=apply(s)
 # --- loader: decrypt the pack with the key that is only in the link, then start the game
 i=s.rindex('<script>');s=s[:i]+'<div id="load">טוענים את המשחק…</div>\n<script type="text/plain" id="game">'+s[i+8:]
 s=s.replace('</body>','''<script>
