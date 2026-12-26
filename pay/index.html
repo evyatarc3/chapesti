@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תשלום | חפש׳תי</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="../img/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff6e3;color:#1b1b22;font:18px/1.6 Rubik,Arial,sans-serif;padding:20px}
+main{background:#fff;border-radius:24px;padding:32px 24px;width:100%;max-width:440px;text-align:center;box-shadow:0 8px 30px rgba(20,40,90,.12)}
+h1{color:#15306b;font-size:28px;line-height:1.25;margin:0 0 10px}p{margin:10px 0}.sum{font-size:52px;font-weight:900;color:#15306b;line-height:1.2}
+.btn{display:block;width:100%;font:inherit;font-weight:800;font-size:20px;color:#fff;background:#d92420;border:0;border-radius:999px;padding:14px 20px;margin-top:12px;cursor:pointer;text-decoration:none}
+.btn.alt{background:#15306b}.btn[disabled]{opacity:.6}small{display:block;color:#5d5a52;font-size:14px;margin-top:18px}a{color:#b81d1a}[hidden]{display:none!important}ul{list-style:none;padding:0}
+</style></head><body><main aria-live="polite">
+<h1 id="h">רגע, פותחים את התשלום…</h1><p id="p"></p><div class="sum" id="sum" hidden></div><div id="acts"></div>
+<small id="s" hidden>התשלום מאובטח ומתבצע דרך מורנינג, על שם STAT&amp;MORE, העסק שמפעיל את חפש׳תי. הקבלה מגיעה במייל.</small>
+</main><script>
+const FN="https://mopbpvladinvzeoadwwe.supabase.co/functions/v1/chapesti-pay",OPEN="https://mrng.to/fRx1myfVqe",$=i=>document.getElementById(i),q=new URLSearchParams(location.search);
+const NAMES={100:"כרטיס אשראי",120:"ביט",150:"Google Pay",160:"Apple Pay"};
+let id=q.get("o")||"";try{if(id)localStorage.setItem("chapesti_pay",id);else id=localStorage.getItem("chapesti_pay")||""}catch(e){}
+const call=async b=>{const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),signal:AbortSignal.timeout?AbortSignal.timeout(25000):undefined});if(r.status===404)return{none:true};if(!r.ok)throw r.status;return r.json()};
+const say=(h,p)=>{$("h").textContent=h;$("p").textContent=p||"";$("acts").textContent="";$("sum").hidden=true;$("s").hidden=true};
+const add=(t,f,alt)=>{const b=document.createElement(typeof f==="string"?"a":"button");b.className="btn"+(alt?" alt":"");b.textContent=t;if(typeof f==="string")b.href=f;else b.onclick=()=>f(b);$("acts").appendChild(b);return b};
+function sum(d){$("sum").textContent="₪"+d.amount;$("sum").hidden=false;$("s").hidden=false}
+function done(d){say("התשלום התקבל, תודה! 🎉",d?`הזמנה ${d.code}. מתחילים לצייר, ונשלח לכם את המשחק במייל.`:"מתחילים לצייר, ונשלח לכם את המשחק במייל.");add("חזרה לאתר","../",true);try{localStorage.removeItem("chapesti_pay")}catch(e){}}
+function manual(d){say("לתשלום",`הזמנה ${d.code}`);sum(d);$("p").textContent="";const u=document.createElement("ul");u.innerHTML=`<li>סכום לתשלום: <b>₪${d.amount}</b></li><li>בשדה "הערה": <b dir="ltr">${d.code}</b></li>`;$("acts").append("בדף שייפתח כותבים:",u);add("לתשלום מאובטח",OPEN)}
+async function go(group,b){const bs=[...document.querySelectorAll(".btn")];bs.forEach(x=>x.disabled=true);if(b)b.textContent="פותחים…";try{const d=await call({id,group});if(d.paid)return done(d);if(d.url){location.href=d.url;return}manual(d)}catch(e){oops()}}
+function oops(){say("לא הצלחנו לפתוח את התשלום","ההזמנה שלכם שמורה. בדקו את החיבור ונסו שוב.");add("לנסות שוב",()=>start())}
+function choose(d){say("לתשלום",`הזמנה ${d.code}`);sum(d);d.groups.forEach((g,i)=>add(d.groups.length>1?NAMES[g]||"תשלום":"לתשלום מאובטח",b=>go(g,b),i>0))}
+async function start(){if(!id){say("אין כאן הזמנה פתוחה","פתחו את הקישור לתשלום שקיבלתם, או התחילו הזמנה חדשה.");add("להזמנה","../#order");return}
+ try{const d=await call({id});if(d.none){say("לא מצאנו את ההזמנה","אם כבר הזמנתם, דווחו לנו ונבדוק.");add("לדווח","../#report");return}if(d.paid)return done(d);d.manual?manual(d):choose(d)}catch(e){oops()}}
+async function back(){say("תודה! מאמתים את התשלום…","זה לוקח כמה שניות.");for(let i=0;i<8;i++){try{const d=await call({id});if(d.paid)return done(d)}catch(e){}await new Promise(r=>setTimeout(r,2500))}
+ say("תודה! התשלום נשלח","האישור עוד בדרך אלינו. אין צורך לשלם שוב, ואם משהו חסר ניצור אתכם קשר במייל.");add("חזרה לאתר","../",true)}
+if(q.get("ok"))id?back():done();else if(q.get("no")){say("התשלום לא עבר","לא חויבתם. אפשר לנסות שוב.");id?add("לנסות שוב",()=>start()):add("להזמנה","../#order")}else start();
+</script></body></html>

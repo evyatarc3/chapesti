@@ -140,7 +140,7 @@ textarea{min-height:80px;resize:vertical}
 .progress .bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .2s}
 .done{display:none;text-align:center;padding:40px 20px}
 .done .big{font-size:64px}
-.payhow{font-weight:700;margin:18px 0 6px}.payrows{list-style:none;padding:0;margin:0 0 18px;font-size:18px;line-height:1.9}.payrows b{font-size:21px}#payBtn{font-size:22px}#pay .hint{margin-top:16px}
+#payBtn{font-size:22px}#pay .hint{margin-top:16px}
 
 /* faq */
 details{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:10px}
@@ -366,9 +366,7 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
       <h2 id="doneH">קיבלנו! נשאר רק לשלם</h2>
       <p><span id="doneP">מתחילים לצייר ברגע שהתשלום עובר.</span><br>מספר <span id="doneW">הזמנה</span>: <b id="oid" dir="ltr"></b></p>
       <div id="pay" hidden>
-        <p class="payhow">בדף התשלום כותבים:</p>
-        <ul class="payrows"><li>סכום לתשלום: <b id="paySum"></b></li><li>בשדה "הערה": <b id="payId" dir="ltr"></b> <button type="button" class="linkbtn" id="payCopy">העתקה</button></li></ul>
-        <a class="btn" id="payBtn" target="_blank" rel="noopener">לתשלום מאובטח</a>
+        <a class="btn" id="payBtn">לתשלום מאובטח</a>
         <p class="hint">התשלום דרך מורנינג, על שם STAT&amp;MORE, העסק שמפעיל את חפש׳תי. הקבלה מגיעה במייל.<br>לא משלמים עכשיו? ההזמנה שמורה, ונשלח לכם את הקישור גם במייל.</p>
       </div>
     </div>
@@ -417,7 +415,6 @@ const $ = (id) => document.getElementById(id);
 $("yr").textContent = new Date().getFullYear();
 
 // ---- measurement: paste the IDs to turn on Meta Pixel / Google Analytics 4. Empty = off. ----
-const PAY_URL = "https://mrng.to/fRx1myfVqe"; // morning payment page, open amount
 const META_PIXEL_ID = "1952826912738695";
 const GA4_ID = "";
 if (GA4_ID) {
@@ -741,9 +738,8 @@ $("f").addEventListener("submit", async (ev) => {
     const code = id.slice(0, 8).toUpperCase();
     $("oid").textContent = code;
     if (!inq) {
-      $("paySum").textContent = `₪${total}`; $("payId").textContent = code; $("payBtn").textContent = `לתשלום מאובטח: ₪${total}`;
-      $("payBtn").href = PAY_URL; $("payBtn").onclick = () => track(null, "pay_click", { value: total, currency: "ILS" });
-      $("payCopy").onclick = async () => { try { await navigator.clipboard.writeText(code); $("payCopy").textContent = "הועתק"; } catch (e) { $("payCopy").textContent = ""; } };
+      $("payBtn").textContent = `לתשלום מאובטח: ₪${total}`; $("payBtn").href = "pay/?o=" + id;
+      $("payBtn").onclick = () => track(null, "pay_click", { value: total, currency: "ILS" });
       $("pay").hidden = false;
     }
     $("done").style.display = "block";
