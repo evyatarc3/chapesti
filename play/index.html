@@ -341,7 +341,7 @@ function musicOff(){clearInterval(musT);musT=null}
 const $=s=>document.querySelector(s);
 /* nav: every screen is a history entry, so "back" on the phone stays inside the game. The history is only ever
    changed in navSync, one step at a time, until its depth matches the screen that is showing. */
-const DEPTH={home:0,chars:1,levels:2,play:3},NAVK=KEY+"_nav";
+const SCR=[...document.querySelectorAll(".screen")].map(x=>x.id),DEPTH=Object.fromEntries(SCR.map((x,i)=>[x,i])),NAVK=KEY+"_nav";
 const histAt=()=>(history.state&&history.state.d)||0,curScreen=()=>document.querySelector(".screen.on").id;
 let navAt=histAt(),navBusy=0,navT=-1e4;
 function navSync(){if(navBusy)return;const d=DEPTH[curScreen()];
@@ -352,9 +352,9 @@ window.addEventListener("popstate",()=>{if(navBusy){navDone();return}
   const was=navAt;navAt=histAt();const cur=curScreen();
   if(navAt<was){if($("#ov").classList.contains("on")){const b=cur==="play"&&$("#panel").querySelector('[data-act="stay"],[data-act="levels"]');if(b)b.click();else closeOv()}
     else if(cur==="play")$("#bQuit").click();
-    else if(cur!=="home")show(cur==="levels"?"chars":"home")}
+    else if(cur!=="home")show(SCR[DEPTH[cur]-1])}
   navSync()});
-function show(id){navT=performance.now();document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="home"&&typeof tBanner==="function"){TENTER=null;tBanner()}renderBell();if(id!=="play"&&heldPop){const h=heldPop;heldPop=null;setTimeout(()=>pop(h,feedPanel),900)}if(id==="play")musicOn();else musicOff();try{sessionStorage.setItem(NAVK,JSON.stringify({s:id,c:CH.id}))}catch(e){}navSync()}
+function show(id){navT=performance.now();document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="home"&&typeof tBanner==="function"){TENTER=null;tBanner()}renderBell();if(id!=="play"&&heldPop){const h=heldPop;heldPop=null;setTimeout(()=>pop(h,feedPanel),900)}if(id==="play")musicOn();else musicOff();try{sessionStorage.setItem(NAVK,JSON.stringify({s:id,c:typeof CH==="undefined"?null:CH.id}))}catch(e){}navSync()}
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];
   if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function fmt(s){s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
@@ -484,12 +484,13 @@ $("#bFit").onclick=()=>{SFX.tap();flyTo(W/2,H/2,kMin,350)};
 
 /* toast + overlay */
 let toastT;function toast(msg,cls=""){const t=$("#toast");t.textContent=msg;t.className="on "+cls;clearTimeout(toastT);toastT=setTimeout(()=>t.className="",1700)}
-let ovCb=null,ovX=false;function overlay(html,cb){$("#panel").innerHTML=html;ovCb=cb;ovX=false;navT=performance.now();$("#ov").classList.add("on")}
+let ovCb=null,ovX=false;function overlay(html,cb){$("#panel").innerHTML=html;ovCb=cb;navT=performance.now();ovX=false;$("#ov").classList.add("on")}
 function tOv(html,cb){overlay(`<button class="ovx" data-act="__x" aria-label="סגירה">✕</button>`+html,a=>{if(a==="__x"){closeOv();return}cb(a)});ovX=true}
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov"&&ovX)closeOv()});
 function closeOv(){$("#ov").classList.remove("on")}
 $("#panel").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&ovCb){SFX.tap();ovCb(b.dataset.act)}});
 
+window.addEventListener("click",e=>{if(e.isTrusted&&performance.now()-navT<350){e.stopPropagation();e.preventDefault()}},true);
 /* sharing: ALWAYS the public demo with the fixed demo characters. Never this page's address, it opens the customer's private game. */
 async function shareDemo(){const t="שיחקתי בחפש׳תי, משחק שבו מחפשים אנשים שמתחבאים בתוך קהל. נסו למצוא את נועה:";
   if(navigator.share){try{await navigator.share({title:"חפש׳תי",text:t,url:DEMO})}catch(e){}return}
@@ -502,7 +503,6 @@ function repPanel(p){p=p||{};tOv(`<h3>משהו לא עובד?</h3><div class="re
   catch(x){if($("#ro"))$("#ro").textContent="השליחה לא הצליחה. בדקו את החיבור ונסו שוב."}repPanel.b=false})}
 $("#bRep").onclick=()=>{ac();SFX.tap();repPanel()};
 $("#gT").textContent=PACK.title||"חפש׳תי";$("#gS").textContent=PACK.subtitle||"הם מתחבאים ברחבי הארץ. מצאו אותם!";document.title=(PACK.title||"חפש׳תי");
-window.addEventListener("click",e=>{if(e.isTrusted&&performance.now()-navT<350){e.stopPropagation();e.preventDefault()}},true);
 /* nav + toggles */
 $("#bPlay").onclick=()=>{ac();SFX.tap();renderChars();show("chars")};
 function renderChars(){const g=$("#cgrid");g.innerHTML="";if(typeof TENTER!=="undefined"&&TENTER)setTimeout(tStripChars,0);{let tot=0;LEVELS.forEach(L=>tot+=save.best["random:"+L.id]||0);const fs=[...CHARS].sort(()=>Math.random()-.5).slice(0,3);
@@ -780,7 +780,7 @@ async function pingPanel(pre=[]){if(!save.player){askName(()=>pingPanel(pre));re
 $("#bTourn").onclick=()=>{ac();SFX.tap();tournPanel()};$("#tBan").onclick=()=>{ac();SFX.tap();const live=TOURN.filter(t=>tState(t)==="live"&&tIn(t,save.player));if(live.length===1)tView(live[0].id);else tournPanel()};setTimeout(tBanner,1500);setInterval(()=>{if($("#home").classList.contains("on"))tBanner()},60000);
 $("#bNotif").onclick=()=>{ac();SFX.tap();notifPanel()};
 $("#bPing").onclick=()=>{ac();SFX.tap();pingPanel()};
-setTimeout(async()=>{await inboxCheck();pushSync().catch(()=>{});if(location.hash==="#feed"){history.replaceState(null,"",location.pathname+location.search);if(!(G&&G.running))feedPanel()}},1200);
+setTimeout(async()=>{await inboxCheck();pushSync().catch(()=>{});if(location.hash==="#feed"){history.replaceState(history.state,"",location.pathname+location.search);if(!(G&&G.running))feedPanel()}},1200);
 if(false)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.go==="feed"&&!(G&&G.running)){inboxCheck().then(feedPanel)}});setInterval(inboxCheck,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(inboxCheck,600)});
 ["#bLb1","#bLb2"].forEach(s=>$(s).onclick=()=>{ac();SFX.tap();lbBoard()});
@@ -801,6 +801,8 @@ syncSnd();
 setChar(save.char||CHARS[Math.floor(Math.random()*CHARS.length)].id);$("#hero").src=CHARS[Math.floor(Math.random()*CHARS.length)].poses[0][0];
 document.addEventListener("visibilitychange",()=>{if(!AC)return;try{if(document.hidden)AC.suspend();else AC.resume()}catch(e){}});
 
+if(histAt()){try{const n=JSON.parse(sessionStorage.getItem(NAVK)||"null");
+  if(n&&n.s!=="home"){renderChars();if(n.s!=="chars"&&(n.c==="random"?CHARS.length>1:CHARS.some(c=>c.id===n.c))){setChar(n.c);renderLevels();show("levels")}else show("chars")}}catch(e){}navSync()}
 /* install */
 let deferred=null;
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(standalone)$("#bInstall").hidden=true;
@@ -818,8 +820,6 @@ $("#bInstall").onclick=()=>{ac();SFX.tap();const st="text-align:right;margin:6px
    <li>גוללים ובוחרים «הוספה למסך הבית» ואז «הוספה».</li></ol>
    <div class="col">${deferred?`<button class="big" data-act="go">התקנה עכשיו</button>`:""}<button class="small" data-act="ok">סגירה</button></div>`,
    async a=>{closeOv();if(a==="go"&&deferred){deferred.prompt();await deferred.userChoice;deferred=null}})};
-if(histAt()){try{const n=JSON.parse(sessionStorage.getItem(NAVK)||"null");
-  if(n&&n.s!=="home"){renderChars();if(n.s!=="chars"&&(n.c==="random"?CHARS.length>1:CHARS.some(c=>c.id===n.c))){setChar(n.c);renderLevels();show("levels")}else show("chars")}}catch(e){}navSync()}
 /* debug: ?debug=N shows zones and sample placements for level N */
 const dbg=new URLSearchParams(location.search).get("debug");
 if(dbg){const L=LEVELS.find(l=>l.id==dbg);startLevel(L.id);setTimeout(()=>{G.running=false;
