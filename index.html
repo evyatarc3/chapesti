@@ -102,6 +102,10 @@ section{padding:64px 0}
 .extras{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .extras div{background:#fff;border:2px dashed var(--line);border-radius:16px;padding:14px 18px}
 .extras b{color:var(--navy)}
+.trust{margin-top:22px;display:flex;gap:14px;align-items:flex-start;background:#eef7f0;border:2px solid var(--green);border-radius:20px;padding:18px 20px}
+.trust .lock{font-size:30px;line-height:1.2}.trust b{font-size:19px;color:var(--navy)}.trust p{margin:4px 0 10px}
+.ways{display:flex;flex-wrap:wrap;gap:8px}.ways span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
+.paynote{flex-basis:100%;font-size:14px;opacity:.9}
 .custom{margin-top:22px;background:var(--cream);border:2px solid var(--line);border-radius:20px;padding:20px 22px}
 .custom h3{margin:0 0 6px;color:var(--navy);font-size:22px}
 .custom p{margin:0 0 8px}
@@ -292,6 +296,12 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
       <div><b>אקספרס</b>, מוכן תוך 48 שעות: +₪50</div>
       <div><b>תיקונים</b>: עד 2 סבבים לדמויות, כלול</div>
     </div>
+    <div class="trust">
+      <span class="lock" aria-hidden="true">🔒</span>
+      <div><b>התשלום מאובטח, דרך Grow (לשעבר משולם)</b>
+      <p>משלמים בדף סליקה מאובטח, ופרטי הכרטיס לא מגיעים אלינו. הקבלה נשלחת במייל, על שם STAT&amp;MORE, העסק שמפעיל את חפש׳תי.</p>
+      <div class="ways"><span>כרטיס אשראי</span><span>ביט</span><span>Google Pay</span><span>Apple Pay</span></div></div>
+    </div>
     <div class="custom" id="customReq">
       <h3>רוצים משהו מותאם יותר?</h3>
       <p>המחיר תלוי בכמה דמויות וכמה זירות יש במשחק. אם יש לכם רעיון שלא מופיע במחירון, כתבו לנו ונחזור אליכם עם הצעה. כמה דוגמאות:</p>
@@ -378,6 +388,7 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
           <div class="progress" id="prog"><div class="bar"><i id="bar"></i></div><div class="break" id="progtxt"></div></div>
         </div>
         <button class="btn" type="submit" id="send">שליחת הזמנה</button>
+        <div class="paynote full-only">🔒 תשלום מאובטח דרך Grow, בשלב הבא</div>
       </div>
     </form>
 
@@ -387,7 +398,7 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
       <p><span id="doneP">מתחילים לצייר ברגע שהתשלום עובר.</span><br>מספר <span id="doneW">הזמנה</span>: <b id="oid" dir="ltr"></b></p>
       <div id="pay" hidden>
         <a class="btn" id="payBtn">לתשלום מאובטח</a>
-        <p class="hint">התשלום דרך Grow ומורנינג, על שם STAT&amp;MORE, העסק שמפעיל את חפש׳תי. הקבלה מגיעה במייל.<br>לא משלמים עכשיו? ההזמנה שמורה, ונשלח לכם את הקישור גם במייל.</p>
+        <p class="hint">🔒 התשלום מאובטח, דרך Grow (לשעבר משולם) ומורנינג. פרטי הכרטיס לא מגיעים אלינו. החיוב על שם STAT&amp;MORE, העסק שמפעיל את חפש׳תי. הקבלה מגיעה במייל.<br>לא משלמים עכשיו? ההזמנה שמורה, ונשלח לכם את הקישור גם במייל.</p>
       </div>
     </div>
   </div>
@@ -401,7 +412,7 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
     <details><summary>יש טורנירים?</summary><p>כן. בוחרים מתי הטורניר נפתח, מתי הוא נסגר ומי משתתף, והדירוג מתעדכן תוך כדי.</p></details>
     <details><summary>מה קורה עם התמונות?</summary><p>התמונות נשמרות בתיקייה פרטית שרק אנחנו ניגשים אליה, משמשות רק ליצירת הדמויות, ונמחקות עד 30 יום אחרי המסירה. הדמויות מצוירות בעזרת כלי AI של גוגל, והתמונות מועלות אליו רק לצורך זה. המשחק עצמו מוצג רק למי שקיבל את הקישור ולא מופיע במנועי חיפוש.</p></details>
     <details><summary>ואם הדמות לא דומה?</summary><p>כותבים לנו מה לא יצא טוב ואנחנו מתקנים, עד 2 סבבים בלי תוספת תשלום. תמונות ברורות של הפנים ושל הגוף עוזרות לנו לקלוע כבר בפעם הראשונה.</p></details>
-    <details><summary>איך משלמים?</summary><p>מייד אחרי שליחת ההזמנה מופיע כפתור לדף תשלום מאובטח עם הסכום המדויק, באשראי, בביט, ב־Google Pay או ב־Apple Pay. התשלום דרך Grow ומורנינג, על שם STAT&amp;MORE, העסק שמפעיל את חפש׳תי. הקבלה מגיעה במייל, ומהרגע שהתשלום עובר מתחילים לעבוד.</p></details>
+    <details><summary>איך משלמים?</summary><p>מייד אחרי שליחת ההזמנה מופיע כפתור לדף תשלום מאובטח עם הסכום המדויק, באשראי, בביט, ב־Google Pay או ב־Apple Pay. התשלום דרך Grow (לשעבר משולם) ומורנינג, ופרטי הכרטיס לא מגיעים אלינו. החיוב על שם STAT&amp;MORE, העסק שמפעיל את חפש׳תי. הקבלה מגיעה במייל, ומהרגע שהתשלום עובר מתחילים לעבוד.</p></details>
     <details><summary>צריך להוריד אפליקציה?</summary><p>לא. המשחק נפתח מקישור, ואפשר להוסיף אותו למסך הבית כדי שייפתח כמו אפליקציה. <a href="#install">ככה עושים את זה</a>.</p></details>
     <details><summary>כמה זירות מקבלים, ואפשר להוסיף?</summary><p>לדמות אחת 6 זירות, ומשתי דמויות ומעלה 8. כל זירה נוספת מהגלריה עולה ₪9, וכל 20 הזירות יחד ₪49 תוספת. זה גם הסכום הכי גבוה שתשלמו על זירות מהגלריה. אפשר להוסיף גם אחרי שקיבלתם את המשחק, באותם מחירים: הקישור והשיאים נשארים.</p></details>
     <details><summary>משהו לא עובד במשחק. מה עושים?</summary><p>בתוך המשחק יש כפתור «משהו לא עובד?», ואפשר גם <a href="#report" class="openrep">לדווח מכאן</a>. השאירו מייל ונחזור אליכם. תקלות מתקנים בלי תשלום.</p></details>
