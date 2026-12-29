@@ -60,12 +60,13 @@ section{padding:64px 0}
 .hmout{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.hmout b{font-size:36px;font-weight:900}.hmout span{color:var(--muted)}
 .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
 .herogrid{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center}
-.demo{position:relative;border-radius:26px;overflow:hidden;border:6px solid #fff;box-shadow:0 20px 50px rgba(0,0,0,.45);aspect-ratio:1;background:#000}
+.demo{display:block;position:relative;border-radius:26px;overflow:hidden;border:6px solid #fff;box-shadow:0 20px 50px rgba(0,0,0,.45);aspect-ratio:1;background:#000}
 .demo video{width:100%;height:100%;display:block;object-fit:cover}
 .demotag{position:absolute;bottom:12px;left:12px;background:var(--yellow);color:var(--navy);font-weight:900;font-size:14px;padding:4px 12px;border-radius:999px}
-@media (max-width:860px){.herogrid{grid-template-columns:1fr;gap:26px}.hero .badges{display:none}.hero{padding:56px 0 40px}.demo{max-width:440px;width:100%;margin:0 auto}}
+@media (max-width:860px){.herogrid{grid-template-columns:1fr;gap:26px}.hero .badges{display:none}.hero{padding:56px 0 40px}.demo{max-width:360px;width:100%;margin:0 auto;order:-1}.hero .lead{font-size:17px}}
 .badges span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:999px;font-size:15px}
 
+.whyph{background:var(--cream);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 14px}.whyph b{color:var(--navy);font-size:17px}.whyph p{margin:6px 0}.whyph ul{margin:6px 0 0;padding-inline-start:20px}
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin-top:28px}
 .card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:24px}
@@ -203,8 +204,8 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
       <a class="deal best" href="#prices"><i>הכי משתלם</i><span>קבוצה, עד 12 אנשים</span><b>229 ₪</b><small>לכולם יחד, לא לאדם</small></a>
     </div>
     <div class="ctas">
-      <a class="btn" href="#order" id="heroCta">להזמנה</a>
-      <a class="btn ghost" href="demo/">🔍 שחקו בדוגמה</a>
+      <a class="btn" href="demo/">🔍 לשחק בדוגמה עכשיו</a>
+      <a class="btn ghost" href="#order" id="heroCta">להזמנה</a>
       <a class="how" href="#how">איך זה עובד?</a>
     </div>
     <div class="badges">
@@ -213,7 +214,7 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
       <span>🎁 מוכן תוך 5 ימי עסקים</span>
     </div>
     </div>
-    <div class="demo"><video src="img/demo.mp4" poster="img/demo-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="הדגמה: מחפשים דמות בתוך זירה ומוצאים אותה"></video><span class="demotag">▶ ככה זה נראה</span></div>
+    <a class="demo" href="demo/" aria-label="לשחק בדוגמה"><video src="img/demo.mp4" poster="img/demo-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="הדגמה: מחפשים דמות בתוך זירה ומוצאים אותה"></video><span class="demotag">▶ נגעו כדי לשחק בדוגמה</span></a>
     </div>
   </div>
 </header>
@@ -222,7 +223,7 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
   <div class="wrap">
     <h2>איך זה עובד?</h2>
     <div class="steps">
-      <div class="card step"><div class="n">1</div><h3>ממלאים טופס</h3><p>על כל אחד שולחים שם, תמונת פנים, תמונה בגוף מלא ושני דברים שכולם מזהים אצלו. נניח, תמיד עם קפה ביד, או לא מוריד את הכובע של מכבי.</p></div>
+      <div class="card step"><div class="n">1</div><h3>ממלאים טופס</h3><p>על כל אחד שולחים שם, תמונת פנים, תמונה בגוף מלא ושני דברים שכולם מזהים אצלו. נניח, תמיד עם קפה ביד, או לא מוריד את הכובע של מכבי. מהתמונות אנחנו רק מציירים, ובמשחק מופיע הציור ולא התמונה.</p></div>
       <div class="card step"><div class="n">2</div><h3>אנחנו מציירים</h3><p>מכל אחד אנחנו מציירים דמות, עם הקפה או עם הכובע, ומחביאים אותה בכל זירה במקום אחר.</p></div>
       <div class="card step"><div class="n">3</div><h3>מקבלים קישור</h3><p>זורקים אותו לקבוצה בוואטסאפ וכולם מתחילים לחפש. התוצאות נשמרות בטבלת שיאים, אז אפשר גם לריב על המקום הראשון.</p></div>
       <div class="card step"><div class="n">4</div><h3>פותחים טורניר</h3><p>למי שלוקח את זה ברצינות. קובעים מתי מתחילים ומתי נגמר, ורואים בטבלה מי מוביל.</p></div>
@@ -366,6 +367,16 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
 
       <fieldset class="full-only">
         <legend>הדמויות</legend>
+        <div class="whyph">
+          <b>למה צריך תמונות?</b>
+          <p>כדי לצייר את הדמות של כל אחד, אנחנו צריכים לראות איך הוא נראה: הפנים בשביל הדמיון, והגוף המלא בשביל הבגדים, השיער והגובה. בלי תמונות אין לנו מה לצייר, ולכן שולחים אותן כבר עכשיו.</p>
+          <ul>
+            <li>במשחק מופיעה רק הדמות המצוירת, אף פעם לא התמונה עצמה.</li>
+            <li>התמונות נשמרות בתיקייה פרטית שרק אנחנו ניגשים אליה, ומשמשות רק לציור.</li>
+            <li>הן נמחקות עד 30 יום אחרי שהמשחק נמסר.</li>
+            <li>לא יצא דומה? מתקנים עד 2 סבבים בלי תוספת תשלום.</li>
+          </ul>
+        </div>
         <p class="hint" style="margin-top:0">לכל דמות צריך תמונה אחת שרואים בה טוב את הפנים (מול המצלמה, באור טוב, בלי משקפי שמש) ותמונה אחת בגוף מלא, מהראש עד הרגליים. אפשר להוסיף עוד שתיים. חוץ מזה כתבו שתי תכונות: הראשונה תופיע בכל זירה, והשנייה תיתן לדמות קצת אופי.</p>
         <div id="chars"></div>
         <button type="button" class="addchar" id="add">+ הוספת דמות</button>
