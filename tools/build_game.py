@@ -19,7 +19,7 @@ def uri(im,size,q,fmt='WEBP'):
 chars=[];ids=set()
 for c in g['characters']:
     i=c['id'];name=text(c['name'],20,i+' name')
-    if not re.fullmatch(r'[a-z0-9_]{1,20}',i) or i in ids or i=='random': err.append(f'bad or repeated id {i}')
+    if not re.fullmatch(r'[a-z0-9_]{1,20}',i) or i in ids or i in ('random','together'): err.append(f'bad or repeated id {i}')
     ids.add(i);hints=[text(h,90,i+' hint') for h in c['hints']]
     if len(hints)<2 or any('{d}' not in h for h in hints): err.append(f'{i}: at least 2 hints, each with {{d}}')
     ims=[Image.open(work/p).convert('RGBA') for p in c['poses']]

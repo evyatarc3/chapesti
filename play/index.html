@@ -115,6 +115,17 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .card.rnd .pic img{position:absolute;bottom:0;height:78%;width:auto;max-width:none}
 .card.rnd .f0{inset-inline-start:4%;transform:rotate(-8deg)}.card.rnd .f1{left:50%;translate:-50% 0;height:88%!important;z-index:1}.card.rnd .f2{inset-inline-end:4%;transform:rotate(8deg)}
 .card.rnd .dice{position:absolute;top:6px;inset-inline-start:8px;font-size:34px;z-index:2}
+.card.rnd.tog .pic{background:linear-gradient(135deg,#8fd3ff,#4f7df0)}
+#team{display:flex;justify-content:center;gap:4px;padding:6px 8px;background:var(--navy);flex:none}#team[hidden]{display:none}
+#team button{font:inherit;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 1 74px;min-width:0;padding:0;border:0;background:none;color:#fff;cursor:pointer}
+#team .f{width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:#fff center 8%/auto 210% no-repeat}
+#team small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:700;line-height:1.1}
+#team .sel .f{border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow)}
+#team .got .f{border-color:#3ecf7a;filter:grayscale(.5) brightness(.75)}#team .got small{opacity:.65}
+#team .got::after{content:"✓";position:absolute;top:0;inset-inline-end:calc(50% - 30px);width:22px;height:22px;border-radius:50%;background:#1f9d55;color:#fff;font-weight:900;font-size:14px;line-height:22px;text-align:center}
+@media (max-height:480px){#team{padding:3px 8px}#team .f{width:34px;height:34px}#team small{display:none}}
+.tav{position:absolute;pointer-events:none;-webkit-user-drag:none}
+.tav.found{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px var(--yellow));animation:pop .5s ease-out}
 #bell{position:fixed;top:calc(10px + env(safe-area-inset-top));inset-inline-end:12px;z-index:8;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
   background:#fff;color:var(--navy);border:3px solid var(--navy);box-shadow:0 3px 0 var(--navy);cursor:pointer;padding:0}
 #bell[hidden]{display:none}
@@ -245,6 +256,7 @@ p.ok{color:var(--green);font-weight:900}
       <span class="pill" id="sc">0</span>
     </div>
   </div>
+  <div id="team" hidden></div>
   <div id="vp">
     <div id="world"><img class="scene" id="scene" alt=""><img id="av" src="" alt=""></div>
     <div id="toast"></div><div id="hintMsg"></div><div id="who"></div>
@@ -274,7 +286,8 @@ const sceneImg=L=>L.img||`img/s${L.id}.jpg`,thumbImg=L=>L.thumb||L.img||`../img/
 const LB={url:"https://mopbpvladinvzeoadwwe.supabase.co",key:"sb_publishable_AG1QSA2jnMexLNXfHPTIUA_Js0sH1RH",table:"chapesti_scores"};
 let CH=CHARS[0],POSES=CH.poses;
 const RND={id:"random",name:"מצב הפתעה",tag:"",h:[],poses:[]};let MODE_R=false;
-function setChar(id){if(id==="random"){CH=RND;MODE_R=true;POSES=CHARS[0].poses;CHARS.forEach(c=>c.poses.forEach(p=>{const i=new Image();i.src=p[0]}))}
+const TOG={id:"together",name:"כולם יחד",tag:"",h:[],poses:[]},TOG_ON=CHARS.length>1&&!CHARS.some(c=>c.id===TOG.id),TOG_MAX=5;let MODE_T=false;
+function setChar(id){MODE_T=TOG_ON&&id===TOG.id;if(id==="random"||MODE_T){CH=MODE_T?TOG:RND;MODE_R=!MODE_T;POSES=CHARS[0].poses;CHARS.forEach(c=>c.poses.forEach(p=>{const i=new Image();i.src=p[0]}))}
   else{MODE_R=false;CH=CHARS.find(c=>c.id===id)||CHARS[0];POSES=CH.poses;POSES.forEach(p=>{const i=new Image();i.src=p[0]})}save.char=CH.id;persist()}
 // zones: p = polygon of allowed FOOT positions (1600x1200 space); c = [y1,h1,y2,h2] height calibration by depth
 const ALL_LEVELS=[
@@ -365,10 +378,10 @@ function starHTML(n){return [0,1,2].map(i=>`<i class="${i<n?"y":""}">★</i>`).j
 
 /* ===================== level select ===================== */
 const ARENA_R={id:0,name:"זירה בהפתעה",area:"בכל הארץ",zones:[]};
-function renderLevels(){setTimeout(tMarkLevels,0);$("#lvTitle").textContent=MODE_R?"מצב הפתעה 🎲":"איפה "+CH.name+"?";const g=$("#grid");g.innerHTML="";let tot=0;
+function renderLevels(){setTimeout(tMarkLevels,0);$("#lvTitle").textContent=MODE_T?"כולם יחד 👥":MODE_R?"מצב הפתעה 🎲":"איפה "+CH.name+"?";const g=$("#grid");g.innerHTML="";let tot=0;
   {const k=CH.id+":0",b=save.best[k]||0;tot+=b;const th=[...LEVELS].sort(()=>Math.random()-.5).slice(0,4);
    const c=document.createElement("button");c.className="card arnd";c.dataset.lv=0;
-   c.innerHTML=`<div class="mos">${th.map(L=>`<img loading="lazy" src="${thumbImg(L)}" alt="">`).join("")}<span class="dice">🎲</span></div><div class="info"><b>${MODE_R?"הפתעה בתוך הפתעה":"זירה בהפתעה"}</b><small>${MODE_R?"כל סיבוב דמות אחרת בזירה אחרת · ×2.25":"כל סיבוב זירה אחרת · 5 סיבובים · ×1.5"}${b?" · שיא "+b:""}</small><div class="stars">${starHTML(save.stars[k]||0)}</div></div>`;
+   c.innerHTML=`<div class="mos">${th.map(L=>`<img loading="lazy" src="${thumbImg(L)}" alt="">`).join("")}<span class="dice">🎲</span></div><div class="info"><b>${MODE_R?"הפתעה בתוך הפתעה":"זירה בהפתעה"}</b><small>${MODE_R?"כל סיבוב דמות אחרת בזירה אחרת · ×2.25":MODE_T?"כולם יחד, וכל סיבוב בזירה אחרת · ×3":"כל סיבוב זירה אחרת · 5 סיבובים · ×1.5"}${b?" · שיא "+b:""}</small><div class="stars">${starHTML(save.stars[k]||0)}</div></div>`;
    c.onclick=()=>{ac();SFX.tap();levelClick(0)};g.appendChild(c)}
   LEVELS.forEach(L=>{const lock=false,k=CH.id+":"+L.id,b=save.best[k]||0;tot+=b;
     const c=document.createElement("button");c.className="card"+(lock?" lock":"");
@@ -438,7 +451,7 @@ let picN=0;function loadScene(L,cb){const n=++picN,mid=midSrc(L),full=sceneSrc(L
 const openArenas=()=>typeof isOpen==="function"?LEVELS.filter(isOpen):LEVELS,warmed=new Set();
 async function warm(list,onlyIn){for(const L of list){const u=midSrc(L);if(!u||warmed.has(u))continue;if(onlyIn&&curScreen()!==onlyIn)return;warmed.add(u);try{await fetchPic(u)}catch(e){warmed.delete(u)}}}
 function startLevel(id,tid){const AR=id===0,L=AR?ARENA_R:LEVELS.find(l=>l.id===id);const T=tid&&typeof TOURN!=="undefined"?TOURN.find(t=>t.id===tid):null;
-  G={L,round:0,score:0,misses:0,hints:0,time:0,roundStart:0,rMiss:0,rHint:0,running:false,last:null,spot:null,rows:[],rand:MODE_R,ar:AR,L0:L,mult:(MODE_R?1.5:1)*(AR?1.5:1),nR:MODE_R||AR?5:ROUNDS,who:null,tid:T?T.id:null,tname:T?T.name:""};$("#who").style.display="none";
+  G={L,round:0,score:0,misses:0,hints:0,time:0,roundStart:0,rMiss:0,rHint:0,running:false,last:null,spot:null,rows:[],rand:MODE_R,tog:MODE_T,ar:AR,L0:L,mult:(MODE_T?2*ROUNDS/togRounds():MODE_R?1.5:1)*(AR?1.5:1),nR:MODE_T?togRounds():MODE_R||AR?5:ROUNDS,who:null,tid:T?T.id:null,tname:T?T.name:""};$("#who").style.display="none";togClear();$("#team").innerHTML="";$("#team").hidden=!G.tog;if(G.tog){G.targets=togTeam().map(c=>({c}));G.bag=[...G.targets.map(t=>t.c),...(G.bag||[])];togStrip()}
   $("#lvName").textContent=(T?"🏁 ":"")+L.name;show("play");
   const g=G;hud();fit();if(AR){newRound(true);return}
   av.style.display="none";const go=()=>{clearTimeout(slow);if(G!==g)return;if(g.asking){setTimeout(go,200);return}av.style.display="";fit();newRound(true)};
@@ -449,11 +462,11 @@ function showWho(c){
   const w=$("#who");w.innerHTML=`<img src="${c.poses[0][0]}" alt=""><span><small>מחפשים את</small>${esc(c.name)}</span>`;w.style.display="flex";w.classList.remove("pop");void w.offsetWidth;w.classList.add("pop")}
 function pickArena(){if(!G.abag||!G.abag.length){G.abag=[...LEVELS].sort(()=>Math.random()-.5);if(G.L&&G.abag[0].id===G.L.id)G.abag.push(G.abag.shift())}return G.abag.shift()}
 function newRound(first){if(!G.ar){newRound2(first);return}
-  const L=pickArena(),g=G;G.L=L;G.running=false;clearHints();av.style.display="none";
+  const L=pickArena(),g=G;G.L=L;G.running=false;clearHints();togClear();av.style.display="none";
   $("#lvName").textContent=(G.tid?"🏁 ":"")+"🎲 "+L.name;
   const go=()=>{if(G!==g)return;av.style.display="";fit();newRound2(first,true)};
   loadScene(L,go)}
-function newRound2(first,arenaNew){clearHints();if(G.rand)pickWho();else if(first)showWho(CH);G.spot=place(G.L,ROUND_SCALE[Math.min(2,G.round)]*(G.round>2?1-.08*(G.round-2):1));G.last={x:G.spot.x,y:G.spot.y};drawAv();
+function newRound2(first,arenaNew){clearHints();if(G.tog){togRound(first,arenaNew);return}if(G.rand)pickWho();else if(first)showWho(CH);G.spot=place(G.L,ROUND_SCALE[Math.min(2,G.round)]*(G.round>2?1-.08*(G.round-2):1));G.last={x:G.spot.x,y:G.spot.y};drawAv();
   G.rMiss=0;G.rHint=0;G.rTime=0;G.running=true;G.tick=performance.now();hud();
   const where=arenaNew?" ב"+G.L.name:"";
   if(G.rand){if(!first){SFX.run();fit()}toast("עכשיו מחפשים את "+G.who.name+where+"!")}else if(!first){SFX.run();fit();toast(arenaNew?"קפצו ל"+G.L.name+"! 🎲":"נעלמו שוב! חפשו מחדש 🏃")}else toast("איפה "+CH.name+where+"? הקישו כשתמצאו")}
@@ -463,7 +476,7 @@ setInterval(()=>{if(!G||!G.running||document.hidden){if(G)G.tick=performance.now
   const n=performance.now(),d=(n-G.tick)/1000;G.tick=n;G.time+=d;G.rTime+=d;$("#tm").textContent=fmt(G.time)},250);
 function roundScore(){return Math.max(50,Math.round(1000-8*G.rTime-120*G.rMiss-200*G.rHint))}
 function onTap(cx,cy){if(!G||!G.running||again(cx,cy))return;ac();const[wx,wy]=toWorld(cx,cy),s=G.spot,pad=Math.max(5,14/k);
-  if(wx>=s.x-s.w/2-pad&&wx<=s.x+s.w/2+pad&&wy>=s.y-s.h-pad&&wy<=s.y+pad){found()}
+  if(G.tog?togTap(wx,wy,pad):wx>=s.x-s.w/2-pad&&wx<=s.x+s.w/2+pad&&wy>=s.y-s.h-pad&&wy<=s.y+pad){if(!G.tog)found()}
   else{G.rMiss++;G.misses++;SFX.miss();if(navigator.vibrate)navigator.vibrate(60);
     const m=document.createElement("div");m.className="miss";m.textContent="✗";m.style.left=wx+"px";m.style.top=wy+"px";m.style.fontSize=(46/k)+"px";
     world.appendChild(m);setTimeout(()=>m.remove(),720);toast("לא שם! ‎−120","bad")}}
@@ -485,12 +498,49 @@ function finish(){if(G.ar)G.L=G.L0;const id=G.L.id,kk=CH.id+":"+id,sc=G.score,st
    a=>{if(a==="share"){shareDemo();return}if(a==="order"){location.href=ORDER;return}closeOv();if(a==="tour"){G=null;renderLevels();show("levels");tView(tid);return}const nT=tid&&TOURN.find(t=>t.id===tid&&tState(t)==="live");
      if(a==="next"){const nx=LEVELS[ix+1].id;startLevel(nx,nT&&tFits(nT,nx,CH.id)?tid:null)}else if(a==="again")startLevel(id,nT?tid:null);else{G=null;renderLevels();show("levels")}});lbP.catch(()=>{})}
 
+/* everyone together */
+const togSize=()=>Math.min(TOG_MAX,CHARS.length),togRounds=()=>Math.max(ROUNDS,Math.ceil(CHARS.length/TOG_MAX));
+function togClear(){world.querySelectorAll(".tav").forEach(e=>e.remove())}
+function togTeam(){ // who hides this round: nobody comes back before everybody had a turn
+  const mix=a=>a.sort(()=>Math.random()-.5),team=(G.bag||[]).splice(0,togSize());
+  if(team.length<togSize()){G.bag=mix(CHARS.filter(c=>!team.includes(c)));team.push(...G.bag.splice(0,togSize()-team.length));if(!G.bag.length)G.bag=null}
+  return mix(team)}
+function togPlace(c,scale,busy){ // the farthest of a few free spots, so they never stand on one another
+  POSES=c.poses;G.last=null;let best=null,bd=-1e9;
+  for(let i=0;i<40&&bd<260;i++){const s=place(G.L,scale);let d=1e9;
+    for(const o of busy){const hit=Math.abs(s.x-o.x)<(s.w+o.w)/2+12&&s.y-s.h<o.y+12&&o.y-o.h<s.y+12;d=Math.min(d,Math.hypot(s.x-o.x,s.y-o.y)-(hit?1e4:0))}
+    const p=G.lastAt&&G.lastAt[c.id];if(p)d=Math.min(d,Math.hypot(s.x-p.x,s.y-p.y)+60);
+    if(d>bd){bd=d;best=s}}
+  return best}
+function togRound(first,arenaNew){togClear();av.style.display="none";const busy=[],at={};
+  G.targets=togTeam().map(c=>{const spot=togPlace(c,[1,.93,.86][Math.min(2,G.round)],busy);busy.push(spot);at[c.id]=spot;
+    const el=new Image();el.className="tav";el.alt="";el.src=spot.src;
+    el.style.cssText=`left:${spot.x-spot.w/2}px;top:${spot.y-spot.h}px;width:${spot.w}px;height:${spot.h}px;z-index:${Math.round(spot.y)};--flip:scaleX(${spot.flip?-1:1});transform:var(--flip)`;
+    return{c,spot,el,got:false,hn:0}});
+  G.lastAt=at;G.sel=null;G.targets.forEach(t=>world.appendChild(t.el));togStrip();
+  G.rMiss=0;G.rHint=0;G.rTime=0;G.running=true;G.tick=performance.now();hud();if(!first){SFX.run();fit()}
+  toast(`${G.targets.length} מתחבאים ${arenaNew?"ב"+G.L.name:"כאן"}. מצאו את כולם!`)}
+function togStrip(){const b=$("#team");b.innerHTML="";G.targets.forEach(t=>{const e=document.createElement("button");e.className=(t.got?"got":"")+(G.sel===t?" sel":"");
+  e.innerHTML=`<span class="f"></span><small>${esc(t.c.name)}</small>`;e.firstChild.style.backgroundImage=`url("${t.c.poses[0][0]}")`;
+  e.setAttribute("aria-label",t.c.name+(t.got?", נמצא":", עוד מתחבא"));
+  e.onclick=()=>{if(!G||!G.running||t.got)return;SFX.tap();G.sel=G.sel===t?null:t;togStrip();if(G.sel)toast(t.c.name+(t.c.tag?": "+t.c.tag:""))};b.appendChild(e)})}
+function togTap(wx,wy,pad){ // true = a tap on somebody, also on one that was already found, which costs nothing
+  const on=G.targets.filter(({spot:s})=>wx>=s.x-s.w/2-pad&&wx<=s.x+s.w/2+pad&&wy>=s.y-s.h-pad&&wy<=s.y+pad);
+  if(!on.length)return false;
+  const dist=({spot:s})=>Math.hypot(wx-s.x,wy-(s.y-s.h/2)),t=on.filter(x=>!x.got).sort((a,b)=>dist(a)-dist(b))[0];if(t)togFound(t);return true}
+function togFound(t){t.got=true;if(G.sel===t)G.sel=null;clearHints();t.el.classList.add("found");
+  const left=G.targets.filter(x=>!x.got).length,pts=Math.round(roundScore()*G.mult/G.targets.length);G.score+=pts;G.rows.push({t:G.rTime,pts});
+  G.rTime=0;G.rMiss=0;G.rHint=0;SFX.found();if(navigator.vibrate)navigator.vibrate([40,40,90]);togStrip();
+  if(left){hud();toast(`${t.c.name} ✓ ‎+${pts} · ${left===1?"נשאר עוד אחד":"נשארו "+left}`,"good");return}
+  G.running=false;G.round++;hud();flyTo(W/2,H/2,kMin,500);toast("מצאתם את כולם! ‎+"+pts,"good");
+  const g=G;g.next=()=>{if(G!==g)return;if(g.asking){g.due=true;return}g.due=false;if(g.round>=g.nR)finish();else newRound(false)};setTimeout(g.next,1900)}
 /* hints */
 let hintT;function hintMsg(t){const m=$("#hintMsg");m.innerHTML="<b>💡 רמז ‎−200</b>"+esc(t);m.className="on";clearTimeout(hintT);hintT=setTimeout(()=>m.className="",6500);m.onclick=()=>m.className=""}
 function clearHints(){world.querySelectorAll(".ring").forEach(r=>r.remove());const m=document.getElementById("hintMsg");if(m)m.className=""}
 $("#bHint").onclick=()=>{if(!G||!G.running)return;ac();G.rHint++;G.hints++;SFX.hint();clearHints();
-  const tx=G.spot.d&&G.rHint===1;if(tx){const HC=G.who||CH,hs=HC.h||[];const t=(hs.length?hs[Math.floor(Math.random()*hs.length)]:HC.name+" {d}").replace("{d}",G.spot.d);hintMsg(t);return}
-  const R=[300,190,110][Math.min(2,G.rHint-(G.spot.d?2:1))],s=G.spot,a=Math.random()*6.283,d=Math.random()*R*.6;
+  const TG=G.tog?G.sel||G.targets.find(t=>!t.got):null,SP=TG?TG.spot:G.spot,HN=TG?++TG.hn:G.rHint;if(TG&&G.sel!==TG){G.sel=TG;togStrip()}
+  const tx=SP.d&&HN===1;if(tx){const HC=TG?TG.c:G.who||CH,hs=HC.h||[];const t=(hs.length?hs[Math.floor(Math.random()*hs.length)]:HC.name+" {d}").replace("{d}",SP.d);hintMsg(t);return}
+  const R=[300,190,110][Math.min(2,HN-(SP.d?2:1))],s=SP,a=Math.random()*6.283,d=Math.random()*R*.6;
   const cx=s.x+Math.cos(a)*d,cy=s.y-s.h/2+Math.sin(a)*d,r=document.createElement("div");r.className="ring";
   r.style.cssText=`left:${cx-R}px;top:${cy-R}px;width:${2*R}px;height:${2*R}px;border-width:${Math.max(6,5/k)}px`;world.appendChild(r);
   toast("איפשהו בתוך העיגול ‎−200");flyTo(cx,cy,Math.max(kMin,Math.min(k,vsize()[1]/(2.6*R))),500);setTimeout(()=>r.remove(),6000)};
@@ -521,7 +571,10 @@ $("#gT").textContent=PACK.title||"חפש׳תי";$("#gS").textContent=PACK.subtit
 $("#bPlay").onclick=()=>{ac();SFX.tap();renderChars();show("chars")};
 function renderChars(){const g=$("#cgrid");g.innerHTML="";if(typeof TENTER!=="undefined"&&TENTER)setTimeout(tStripChars,0);{let tot=0;LEVELS.forEach(L=>tot+=save.best["random:"+L.id]||0);const fs=[...CHARS].sort(()=>Math.random()-.5).slice(0,3);
   const b=document.createElement("button");b.className="card ch rnd";b.innerHTML=`<div class="pic"><span class="dice">🎲</span>${fs.map((c,i)=>`<img class="f${i}" src="${c.poses[0][0]}" alt="">`).join("")}</div><div class="info"><b>מצב הפתעה</b><small>כל סיבוב מישהו אחר · 5 סיבובים · ×1.5 נקודות${tot?" · ניקוד "+tot:""}</small></div>`;
-  b.onclick=()=>{ac();SFX.tap();setChar("random");const go=()=>{renderLevels();show("levels")};if(lbOn()&&!save.player)askName(go);else go()};if(CHARS.length>1)g.appendChild(b)}
+  b.onclick=()=>{ac();SFX.tap();setChar("random");const go=()=>{renderLevels();show("levels")};if(lbOn()&&!save.player)askName(go);else go()};if(CHARS.length>1)g.appendChild(b)
+  if(TOG_ON){let tt=0;LEVELS.concat(ARENA_R).forEach(L=>tt+=save.best["together:"+L.id]||0);const n=togSize(),e=document.createElement("button");e.className="card ch rnd tog";
+    e.innerHTML=`<div class="pic"><span class="dice">👥</span>${fs.map((c,i)=>`<img class="f${i}" src="${c.poses[0][0]}" alt="">`).join("")}</div><div class="info"><b>כולם יחד</b><small>${n===2?"שניים מתחבאים":n+" מתחבאים"} באותה זירה · ×2 נקודות${tt?" · ניקוד "+tt:""}</small></div>`;
+    e.onclick=()=>{ac();SFX.tap();setChar(TOG.id);const go=()=>{renderLevels();show("levels")};if(lbOn()&&!save.player)askName(go);else go()};g.prepend(e)}}
 CHARS.forEach(c=>{let tot=0;LEVELS.forEach(L=>tot+=save.best[c.id+":"+L.id]||0);
   const b=document.createElement("button");b.className="card ch";b.innerHTML=`<div class="pic"><img src="${c.poses[0][0]}" alt=""></div><div class="info"><b>${c.name}</b><small>${c.tag}${tot?" · ניקוד "+tot:""}</small></div>`;
   b.onclick=()=>{ac();SFX.tap();setChar(c.id);const go=()=>{renderLevels();show("levels")};if(lbOn()&&!save.player)askName(go);else go()};g.appendChild(b)})}
@@ -576,7 +629,7 @@ const tOverlap=(a,b)=>new Date(a.starts_at)<new Date(b.ends_at)&&new Date(b.star
 const tWhen=d=>new Date(d).toLocaleString("he-IL",{weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
 function tLeft(ms){ms=Math.max(0,ms);const m=Math.round(ms/6e4);return m<60?`${m} דק׳`:m<1440?`${Math.floor(m/60)} שע׳${m%60?" ו־"+(m%60)+" דק׳":""}`:`${Math.floor(m/1440)} ימים${Math.floor(m%1440/60)?" ו־"+Math.floor(m%1440/60)+" שע׳":""}`}
 const tWho=t=>!t.players||!t.players.length?"כולם":t.players.map(esc).join(", ");
-const tWhat=t=>(t.level?"זירה: "+esc((LEVELS.find(l=>l.id===t.level)||{}).name||t.level):"כל הזירות")+" · "+(t.char_id?(t.char_id==="random"?"מצב הפתעה":"מחפשים את "+esc((CHARS.find(c=>c.id===t.char_id)||{}).name||t.char_id)):"כל דמות");
+const tWhat=t=>(t.level?"זירה: "+esc((LEVELS.find(l=>l.id===t.level)||{}).name||t.level):"כל הזירות")+" · "+(t.char_id?(t.char_id==="random"?"מצב הפתעה":t.char_id==="together"?"כולם יחד":"מחפשים את "+esc((CHARS.find(c=>c.id===t.char_id)||{}).name||t.char_id)):"כל דמות");
 // standings: within the window, best score per (char, arena) per player, summed
 async function tStand(t){const rows=await lbReq(`?select=player,char_id,level,score&tourn_id=eq.${t.id}&order=score.desc&limit=5000`),best={};
   rows.forEach(r=>{const k=r.player+"|"+r.char_id+"|"+r.level;if(!(k in best)||r.score>best[k].score)best[k]=r});
@@ -659,7 +712,7 @@ async function tNew(pre){pre=pre||{};const now=new Date(Math.ceil(Date.now()/3e5
     <label>נסגר<input id="tb" type="datetime-local" value="${pre.b||tLocal(+now+864e5)}"></label>
     <div class="chips"><button class="chip" data-act="d1">שעה</button><button class="chip" data-act="d3">3 שעות</button><button class="chip" data-act="d24">יום</button><button class="chip" data-act="d72">3 ימים</button><button class="chip" data-act="d168">שבוע</button></div>
     <label>זירה<select id="tlv"><option value="">כל הזירות</option>${LEVELS.map(l=>`<option value="${l.id}" ${pre.lv==l.id?"selected":""}>${esc(l.name)}</option>`).join("")}</select></label>
-    <label>את מי מחפשים<select id="tch"><option value="">כל דמות</option>${CHARS.length>1?`<option value="random" ${pre.ch==="random"?"selected":""}>מצב הפתעה 🎲</option>`:""}${CHARS.map(c=>`<option value="${c.id}" ${pre.ch===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>
+    <label>את מי מחפשים<select id="tch"><option value="">כל דמות</option>${CHARS.length>1?`<option value="random" ${pre.ch==="random"?"selected":""}>מצב הפתעה 🎲</option>`:""}${TOG_ON?`<option value="together" ${pre.ch==="together"?"selected":""}>כולם יחד 👥</option>`:""}${CHARS.map(c=>`<option value="${c.id}" ${pre.ch===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>
     <p style="margin:6px 0 0"><b>מי בטורניר?</b></p><div class="plist" id="tpl"><span>טוען…</span></div>
     <label class="chk" id="tOJ"><input type="checkbox" id="toj" checked> אחרים יכולים להצטרף בעצמם</label></div>
     <div class="col"><button class="big" data-act="make" id="bMk">פתיחת הטורניר</button><button class="small" data-act="close">ביטול</button></div>`,async a=>{
@@ -806,7 +859,7 @@ $("#bHow").onclick=()=>{ac();SFX.tap();overlay(`<h3>איך משחקים?</h3>
   <ul class="how"><li>בוחרים את מי מחפשים, והדמות מסתתרת בכל זירה בתוך הקהל. <b>שלוש פעמים</b>, כל פעם במקום אחר.</li>
   <li>צבטו כדי להגדיל, גררו כדי לזוז, והקישו על הדמות כשמצאתם.</li>
   <li>כל דמות מופיעה בכמה תנוחות, אז חפשו לפי הבגדים והפרטים המזהים.</li>
-  ${CHARS.length>1?"<li>🎲 במצב הפתעה מחפשים בכל סיבוב מישהו אחר, חמישה סיבובים, והנקודות שוות פי 1.5.</li>":""}<li>רמז ראשון אומר בערך איפה, ומהשני והלאה מופיע עיגול שהולך וקטן.</li><li>מהירות נותנת נקודות. טעות עולה 120, כל רמז עולה 200.</li></ul>
+  ${CHARS.length>1?"<li>🎲 במצב הפתעה מחפשים בכל סיבוב מישהו אחר, חמישה סיבובים, והנקודות שוות פי 1.5.</li>":""}${TOG_ON?`<li>👥 במצב כולם יחד ${togSize()===2?"שתי דמויות מתחבאות":"עד "+togSize()+" דמויות מתחבאות"} באותה זירה, ואפשר למצוא אותן בכל סדר. הפנים למעלה מראות מי עוד חסר. הקישו על פנים כדי לבחור על מי יהיה הרמז.</li>`:""}<li>רמז ראשון אומר בערך איפה, ומהשני והלאה מופיע עיגול שהולך וקטן.</li><li>מהירות נותנת נקודות. טעות עולה 120, כל רמז עולה 200.</li></ul>
   <div class="col"><button class="big" data-act="ok">הבנתי</button></div>`,()=>closeOv())};
 function syncSnd(){["#bSnd1","#bSnd2"].forEach(s=>{$(s).textContent=save.snd?"🔊":"🔇"});$("#bMus").style.opacity=save.mus?1:.45}
 ["#bSnd1","#bSnd2"].forEach(s=>$(s).onclick=()=>{save.snd=!save.snd;persist();syncSnd();ac();SFX.tap()});
@@ -816,7 +869,7 @@ setChar(save.char||CHARS[Math.floor(Math.random()*CHARS.length)].id);$("#hero").
 document.addEventListener("visibilitychange",()=>{if(!AC)return;try{if(document.hidden)AC.suspend();else AC.resume()}catch(e){}});
 
 if(histAt()){try{const n=JSON.parse(sessionStorage.getItem(NAVK)||"null");
-  if(n&&n.s!=="home"){renderChars();if(n.s!=="chars"&&(n.c==="random"?CHARS.length>1:CHARS.some(c=>c.id===n.c))){setChar(n.c);renderLevels();show("levels")}else show("chars")}}catch(e){}navSync()}
+  if(n&&n.s!=="home"){renderChars();if(n.s!=="chars"&&(n.c==="random"||n.c===TOG.id?CHARS.length>1:CHARS.some(c=>c.id===n.c))){setChar(n.c);renderLevels();show("levels")}else show("chars")}}catch(e){}navSync()}
 /* install */
 let deferred=null;
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(standalone)$("#bInstall").hidden=true;

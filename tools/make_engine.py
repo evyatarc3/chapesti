@@ -87,6 +87,9 @@ $("#gT").textContent=PACK.title||"חפש׳תי";$("#gS").textContent=PACK.subtit
 /* nav + toggles */''')
 i=s.index('if("serviceWorker" in navigator&&location.protocol');j=s.index('/* debug',i);s=s[:i]+s[j:]
 R('if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message"','if(false)navigator.serviceWorker.addEventListener("message"')
+# --- "everyone together" mode
+from together import apply as together
+s=together(s)
 # --- loader: decrypt the pack with the key that is only in the link, then start the game
 i=s.rindex('<script>');s=s[:i]+'<div id="load">טוענים את המשחק…</div>\n<script type="text/plain" id="game">'+s[i+8:]
 s=s.replace('</body>','''<script>
