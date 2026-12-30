@@ -158,6 +158,9 @@ textarea{min-height:80px;resize:vertical}
 #payBtn{font-size:22px}#pay .hint{margin-top:16px}
 
 /* faq */
+details.more{background:var(--cream);margin-top:0}
+details.more summary,details.cmore summary{font-weight:800;color:var(--navy);cursor:pointer}
+details.cmore{padding:10px 14px}
 details{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:10px}
 summary{font-weight:700;cursor:pointer;color:var(--navy)}
 details p{margin:10px 0 0;color:var(--muted)}
@@ -223,7 +226,7 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
   <div class="wrap">
     <h2>איך זה עובד?</h2>
     <div class="steps">
-      <div class="card step"><div class="n">1</div><h3>ממלאים טופס</h3><p>על כל אחד שולחים שם, תמונת פנים, תמונה בגוף מלא ושני דברים שכולם מזהים אצלו. נניח, תמיד עם קפה ביד, או לא מוריד את הכובע של מכבי. מהתמונות אנחנו רק מציירים, ובמשחק מופיע הציור ולא התמונה.</p></div>
+      <div class="card step"><div class="n">1</div><h3>ממלאים טופס</h3><p>על כל אחד שולחים שם ותמונת פנים. אם יש, מוסיפים גם תמונה בגוף מלא ומשהו שכולם מזהים אצלו, נניח תמיד עם קפה ביד. מהתמונות אנחנו רק מציירים, ובמשחק מופיע הציור ולא התמונה.</p></div>
       <div class="card step"><div class="n">2</div><h3>אנחנו מציירים</h3><p>מכל אחד אנחנו מציירים דמות, עם הקפה או עם הכובע, ומחביאים אותה בכל זירה במקום אחר.</p></div>
       <div class="card step"><div class="n">3</div><h3>מקבלים קישור</h3><p>זורקים אותו לקבוצה בוואטסאפ וכולם מתחילים לחפש. התוצאות נשמרות בטבלת שיאים, אז אפשר גם לריב על המקום הראשון.</p></div>
       <div class="card step"><div class="n">4</div><h3>פותחים טורניר</h3><p>למי שלוקח את זה ברצינות. קובעים מתי מתחילים ומתי נגמר, ורואים בטבלה מי מוביל.</p></div>
@@ -330,7 +333,7 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
         <label class="path"><input type="radio" name="mode" value="inquiry"><b>💬 עוד אין תמונות, או שיש שאלה</b><span>משאירים פרטים ושאלה, ואנחנו חוזרים אליכם במייל. את התמונות שולחים אחר כך, ואז מתקדמים.</span></label>
       </div>
       <fieldset>
-        <legend>פרטי המזמין</legend>
+        <legend>1. הפרטים שלכם</legend>
         <div class="row">
           <div><label for="cname">שם מלא <span class="req">*</span></label><input type="text" id="cname" autocomplete="name" maxlength="80"></div>
           <div><label for="phone">טלפון (לא חובה)</label><input type="tel" id="phone" autocomplete="tel" inputmode="tel" maxlength="20" dir="ltr" style="text-align:right"></div>
@@ -338,8 +341,33 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
         </div>
       </fieldset>
 
-      <fieldset>
-        <legend>על המשחק</legend>
+
+      <fieldset class="inq-only">
+        <legend>2. כמה דמויות?</legend>
+        <div class="row"><div><label for="icount">בערך כמה אנשים יהיו במשחק?</label><input type="number" id="icount" min="1" max="60" value="1" inputmode="numeric"></div></div>
+        <p class="hint">את התמונות תשלחו אחרי שנדבר. לכל דמות נצטרך תמונת פנים ברורה ותמונת גוף מלא.</p>
+      </fieldset>
+
+      <fieldset class="full-only">
+        <legend>2. הדמויות</legend>
+        <div class="whyph">
+          <b>למה צריך תמונות?</b>
+          <p>כדי לצייר את הדמות של כל אחד, אנחנו צריכים לראות איך הוא נראה: הפנים בשביל הדמיון, והגוף המלא בשביל הבגדים, השיער והגובה. בלי תמונות אין לנו מה לצייר, ולכן שולחים אותן כבר עכשיו.</p>
+          <ul>
+            <li>במשחק מופיעה רק הדמות המצוירת, אף פעם לא התמונה עצמה.</li>
+            <li>התמונות נשמרות בתיקייה פרטית שרק אנחנו ניגשים אליה, ומשמשות רק לציור.</li>
+            <li>הן נמחקות עד 30 יום אחרי שהמשחק נמסר.</li>
+            <li>לא יצא דומה? מתקנים עד 2 סבבים בלי תוספת תשלום.</li>
+          </ul>
+        </div>
+        <p class="hint" style="margin-top:0">לכל דמות צריך רק שם ותמונה אחת שרואים בה טוב את הפנים (מול המצלמה, באור טוב, בלי משקפי שמש). תמונה בגוף מלא עוזרת לנו לקלוע לבגדים ולגובה, אז אם יש, שלחו. סימן היכר הוא לא חובה, ואם תשאירו ריק נבחר אחד לפי התמונה.</p>
+        <div id="chars"></div>
+        <button type="button" class="addchar" id="add">+ הוספת דמות</button>
+      </fieldset>
+
+      <details class="more">
+        <summary>התאמות למשחק (לא חובה): אירוע, שם, זירות, אקספרס</summary>
+        <p class="hint" style="margin-top:8px">אפשר לדלג. אם לא תבחרו, נבחר בשבילכם את הזירות הכלולות במחיר.</p>
         <div class="row">
           <div><label for="occasion">לאיזה אירוע?</label>
             <select id="occasion"><option value="">בחרו…</option><option>מתנת יום הולדת</option><option>צוות או משרד</option><option>משפחה</option><option>חברים</option><option>אחר</option></select></div>
@@ -357,33 +385,10 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
             <div class="hint">את התמונה של המקום (משרד, בית, גן) תשלחו לנו אחרי האישור.</div></div>
           <div><label>&nbsp;</label><div class="checks"><label><input type="checkbox" id="express"> ⚡ אקספרס: מוכן תוך 48 שעות (+₪50)</label></div></div>
         </div>
-      </fieldset>
-
-      <fieldset class="inq-only">
-        <legend>כמה דמויות?</legend>
-        <div class="row"><div><label for="icount">בערך כמה אנשים יהיו במשחק?</label><input type="number" id="icount" min="1" max="60" value="1" inputmode="numeric"></div></div>
-        <p class="hint">את התמונות תשלחו אחרי שנדבר. לכל דמות נצטרך תמונת פנים ברורה ותמונת גוף מלא.</p>
-      </fieldset>
-
-      <fieldset class="full-only">
-        <legend>הדמויות</legend>
-        <div class="whyph">
-          <b>למה צריך תמונות?</b>
-          <p>כדי לצייר את הדמות של כל אחד, אנחנו צריכים לראות איך הוא נראה: הפנים בשביל הדמיון, והגוף המלא בשביל הבגדים, השיער והגובה. בלי תמונות אין לנו מה לצייר, ולכן שולחים אותן כבר עכשיו.</p>
-          <ul>
-            <li>במשחק מופיעה רק הדמות המצוירת, אף פעם לא התמונה עצמה.</li>
-            <li>התמונות נשמרות בתיקייה פרטית שרק אנחנו ניגשים אליה, ומשמשות רק לציור.</li>
-            <li>הן נמחקות עד 30 יום אחרי שהמשחק נמסר.</li>
-            <li>לא יצא דומה? מתקנים עד 2 סבבים בלי תוספת תשלום.</li>
-          </ul>
-        </div>
-        <p class="hint" style="margin-top:0">לכל דמות צריך תמונה אחת שרואים בה טוב את הפנים (מול המצלמה, באור טוב, בלי משקפי שמש) ותמונה אחת בגוף מלא, מהראש עד הרגליים. אפשר להוסיף עוד שתיים. חוץ מזה כתבו שתי תכונות: הראשונה תופיע בכל זירה, והשנייה תיתן לדמות קצת אופי.</p>
-        <div id="chars"></div>
-        <button type="button" class="addchar" id="add">+ הוספת דמות</button>
-      </fieldset>
+      </details>
 
       <fieldset>
-        <legend><span class="full-only">משהו נוסף?</span><span class="inq-only">מה תרצו לשאול?</span></legend>
+        <legend><span class="full-only">3. משהו נוסף? (לא חובה)</span><span class="inq-only">3. מה תרצו לשאול?</span></legend>
         <textarea id="notes" maxlength="1500" placeholder="בדיחות פנימיות, מישהו שחייב להיות מוסתר טוב במיוחד, תאריך שהמשחק צריך להיות מוכן…"></textarea>
         <div style="margin-top:12px;max-width:340px"><label for="heard">איך שמעתם עלינו? (לא חובה)</label><select id="heard"><option value="">בחרו…</option><option>פייסבוק או אינסטגרם</option><option>טיקטוק</option><option>חיפוש בגוגל</option><option>חבר, או משחק ששיחקתי</option><option>אחר</option></select></div>
       </fieldset>
@@ -631,7 +636,7 @@ function slot(kind, label, multiple) {
   d.className = "drop"; d.dataset.kind = kind;
   d.innerHTML = `<span class="ic">${kind === "face" ? "🙂" : kind === "body" ? "🧍" : "➕"}</span><span></span><span class="hint" style="margin:0"></span><input type="file" accept="image/*">`;
   d.children[1].textContent = label;
-  d.children[2].textContent = kind === "extra" ? "לא חובה, עד 2" : "חובה";
+  d.children[2].textContent = kind === "extra" ? "לא חובה, עד 2" : kind === "body" ? "מומלץ" : "חובה";
   const inp = d.querySelector("input");
   if (multiple) inp.multiple = true;
   inp.addEventListener("change", () => {
@@ -659,11 +664,15 @@ function addChar() {
     <h4><span class="num"></span><button type="button" class="rm">הסרה</button></h4>
     <div class="row">
       <div><label>שם (כפי שיופיע במשחק) <span class="req">*</span></label><input type="text" class="c-name" maxlength="30"></div>
-      <div><label>תכונה 1: סימן ההיכר <span class="req">*</span></label><input type="text" class="c-t1" maxlength="80" placeholder="למשל: תמיד עם קפה ביד"></div>
-      <div><label>תכונה 2 <span class="req">*</span></label><input type="text" class="c-t2" maxlength="80" placeholder="למשל: רוכב על אופניים חשמליים"></div>
     </div>
-    <div style="margin-top:12px"><label>שורה מצחיקה עליו (לא חובה)</label><input type="text" class="c-line" maxlength="100" placeholder="למשל: מציע נישואים במקומות מוזרים"></div>
-    <div style="margin-top:12px"><label>תמונות</label><div class="photos"></div></div>`;
+    <div style="margin-top:12px"><label>תמונות</label><div class="photos"></div></div>
+    <details class="cmore" style="margin-top:12px"><summary>סימני היכר ושורה מצחיקה (לא חובה)</summary>
+    <div class="row" style="margin-top:10px">
+      <div><label>סימן היכר שיופיע בכל זירה</label><input type="text" class="c-t1" maxlength="80" placeholder="למשל: תמיד עם קפה ביד"></div>
+      <div><label>עוד משהו שמאפיין אותו</label><input type="text" class="c-t2" maxlength="80" placeholder="למשל: רוכב על אופניים חשמליים"></div>
+    </div>
+    <div style="margin-top:12px"><label>שורה מצחיקה עליו</label><input type="text" class="c-line" maxlength="100" placeholder="למשל: מציע נישואים במקומות מוזרים"></div>
+    </details>`;
   const ph = el.querySelector(".photos");
   ph.append(slot("face", "פנים", false), slot("body", "גוף מלא", false), slot("extra", "תמונות נוספות", true));
   el.querySelector(".rm").onclick = () => { el.remove(); renumber(); calc(); };
@@ -708,11 +717,8 @@ function validate() {
   for (const [i, el] of charEls().entries()) {
     const who = `דמות ${i + 1}`;
     if (!el.querySelector(".c-name").value.trim()) return fail(`${who}: חסר שם`, el.querySelector(".c-name"));
-    if (!el.querySelector(".c-t1").value.trim()) return fail(`${who}: חסרה תכונה 1`, el.querySelector(".c-t1"));
-    if (!el.querySelector(".c-t2").value.trim()) return fail(`${who}: חסרה תכונה 2`, el.querySelector(".c-t2"));
     const s = (k) => el.querySelector(`.drop[data-kind=${k}]`);
     if (!(s("face")._files || []).length) return fail(`${who}: חסרה תמונת פנים`, s("face"));
-    if (!(s("body")._files || []).length) return fail(`${who}: חסרה תמונת גוף מלא`, s("body"));
   }
   if (!$("consent").checked) return fail("נא לאשר שיש הסכמה של המצולמים", $("consent"));
   return true;
