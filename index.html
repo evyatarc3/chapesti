@@ -372,7 +372,7 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
           <p>כדי לצייר את הדמות של כל אחד, אנחנו צריכים לראות איך הוא נראה: הפנים בשביל הדמיון, והגוף המלא בשביל הבגדים, השיער והגובה. בלי תמונות אין לנו מה לצייר, ולכן שולחים אותן כבר עכשיו.</p>
           <ul>
             <li>במשחק מופיעה רק הדמות המצוירת, אף פעם לא התמונה עצמה.</li>
-            <li>התמונות נשמרות בתיקייה פרטית שרק אנחנו ניגשים אליה, ומשמשות רק לציור.</li>
+            <li>התמונות נשמרות בתיקייה פרטית ומשמשות רק לציור הדמות, בעזרת כלי AI של גוגל.</li>
             <li>הן נמחקות עד 30 יום אחרי שהמשחק נמסר.</li>
             <li>לא יצא דומה? מתקנים עד 2 סבבים בלי תוספת תשלום.</li>
           </ul>
@@ -492,7 +492,8 @@ const SRC = (() => {
 })();
 
 // teams landing: chapesti.co.il/?for=team
-const TEAM = (SRC && SRC.for === "team") || new URLSearchParams(location.search).get("for") === "team";
+// also utm_campaign=teams, so an ad link that lost its for=team still lands on the team version
+const TEAM = (SRC && (SRC.for === "team" || SRC.utm_campaign === "teams")) || new URLSearchParams(location.search).get("for") === "team";
 if (TEAM) {
   $("heroH").innerHTML = 'משחק "מצא אותי"<br>שבו <em>כל הצוות</em> מתחבא';
   $("heroP").textContent = "פעילות לצוות שלא צריך בשבילה אוטובוס או יום חופש. אנחנו מציירים את כל העובדים ומחביאים אותם בזירות מכל הארץ, ואתם פותחים טורניר ורואים מי מוביל.";
