@@ -11,6 +11,9 @@ def cut(a,b,new):
 # --- back button, reload, timer and picture loading fixes, shared by all the games
 from stability import apply
 s=apply(s)
+# --- "everyone together" mode. The friends' game has it too, so usually nothing is left to do here
+from together import apply as together
+s=together(s)
 # --- data comes from the decrypted pack, never from this file
 cut('const CHARS=[','// shared leaderboard','''const PACK=window.PACK,DEMO="https://chapesti.co.il/demo/?utm_source=game&utm_medium=share",ORDER="https://chapesti.co.il/?utm_source=game&utm_medium=order#order";
 const CHARS=PACK.characters;
@@ -62,7 +65,7 @@ R('try{const r=await fetch(FN,{method:"POST",headers:sbH(),body:JSON.stringify({
 R('${to.length?(sent?"<br><small>כל המשתתפים קיבלו הזמנה.</small>":"<br><small>לא הצלחתי לשלוח הזמנות. הם יראו את הטורניר בכפתור הטורנירים.</small>"):""}','<br><small>ספרו למשתתפים. הטורניר מחכה להם בכפתור הטורנירים.</small>')
 R('! נזכיר כשייפתח.`','! הוא מחכה בכפתור הטורנירים.`')
 # --- single character: no surprise mode
-R('else go()};g.appendChild(b)}\nCHARS.forEach','else go()};if(CHARS.length>1)g.appendChild(b)}\nCHARS.forEach')
+R('else go()};g.appendChild(b)\n  if(TOG_ON)','else go()};if(CHARS.length>1)g.appendChild(b)\n  if(TOG_ON)')
 R('<option value="random" ${pre.ch==="random"?"selected":""}>מצב הפתעה 🎲</option>','${CHARS.length>1?`<option value="random" ${pre.ch==="random"?"selected":""}>מצב הפתעה 🎲</option>`:""}')
 R('בוחרים חבר, ובכל שלב הוא מסתתר בתוך הקהל.','בוחרים את מי מחפשים, והדמות מסתתרת בכל זירה בתוך הקהל.')
 R('והקישו עליה כשמצאתם','והקישו על הדמות כשמצאתם')
@@ -87,9 +90,6 @@ $("#gT").textContent=PACK.title||"חפש׳תי";$("#gS").textContent=PACK.subtit
 /* nav + toggles */''')
 i=s.index('if("serviceWorker" in navigator&&location.protocol');j=s.index('/* debug',i);s=s[:i]+s[j:]
 R('if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message"','if(false)navigator.serviceWorker.addEventListener("message"')
-# --- "everyone together" mode
-from together import apply as together
-s=together(s)
 # --- loader: decrypt the pack with the key that is only in the link, then start the game
 i=s.rindex('<script>');s=s[:i]+'<div id="load">טוענים את המשחק…</div>\n<script type="text/plain" id="game">'+s[i+8:]
 s=s.replace('</body>','''<script>

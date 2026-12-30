@@ -1,5 +1,7 @@
 """The "כולם יחד" mode: up to five characters hide in the same arena at once.
-   make_engine.py applies it to every sold game. A file that already has it is returned unchanged.
+   It fits the friends' game (hapesti), the kids' game (hapesti-kids) and, through make_engine.py, every sold game:
+     python3 tools/together.py ../hapesti/index.html ../hapesti-kids/index.html
+   A file that already has it is returned unchanged.
 
    How it fits in:
    - It is one more way to play next to "random", with the reserved character id "together". Scores and tournaments
@@ -13,8 +15,10 @@ def apply(s):
     def R(a,b,n=1):
         nonlocal s
         assert s.count(a)==n,(s.count(a),'expected',n,a[:90]); s=s.replace(a,b)
+    kids='ARENA_R' not in s  # the kids' game: an older engine with no tournaments and no random arena, and bigger characters
     # --- look
-    R('#bell{position:fixed;','''.card.rnd.tog .pic{background:linear-gradient(135deg,#8fd3ff,#4f7df0)}
+    css='#bell{position:fixed;' if s.count('#bell{position:fixed;')==1 else '</style>'
+    R(css,'''.card.rnd.tog .pic{background:linear-gradient(135deg,#8fd3ff,#4f7df0)}
 #team{display:flex;justify-content:center;gap:4px;padding:6px 8px;background:var(--navy);flex:none}#team[hidden]{display:none}
 #team button{font:inherit;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 1 74px;min-width:0;padding:0;border:0;background:none;color:#fff;cursor:pointer}
 #team .f{width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:#fff center 8%/auto 210% no-repeat}
@@ -25,7 +29,7 @@ def apply(s):
 @media (max-height:480px){#team{padding:3px 8px}#team .f{width:34px;height:34px}#team small{display:none}}
 .tav{position:absolute;pointer-events:none;-webkit-user-drag:none}
 .tav.found{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px #fff) drop-shadow(0 0 13px var(--yellow));animation:pop .5s ease-out}
-#bell{position:fixed;''')
+'''+css)
     R('  <div id="vp">\n','  <div id="team" hidden></div>\n  <div id="vp">\n')
     # --- the mode itself
     R('''let MODE_R=false;
@@ -71,10 +75,15 @@ function togFound(t){t.got=true;if(G.sel===t)G.sel=null;clearHints();t.el.classL
 /* hints */
 ''')
     # --- where the game asks which mode it is
-    R('rand:MODE_R,ar:AR,L0:L,mult:(MODE_R?1.5:1)*(AR?1.5:1),nR:MODE_R||AR?5:ROUNDS,','rand:MODE_R,tog:MODE_T,ar:AR,L0:L,mult:(MODE_T?2*ROUNDS/togRounds():MODE_R?1.5:1)*(AR?1.5:1),nR:MODE_T?togRounds():MODE_R||AR?5:ROUNDS,')
+    if kids: R('rand:MODE_R,nR:MODE_R?5:ROUNDS,','rand:MODE_R,tog:MODE_T,mult:2*ROUNDS/togRounds(),nR:MODE_T?togRounds():MODE_R?5:ROUNDS,')
+    else:    R('rand:MODE_R,ar:AR,L0:L,mult:(MODE_R?1.5:1)*(AR?1.5:1),nR:MODE_R||AR?5:ROUNDS,','rand:MODE_R,tog:MODE_T,ar:AR,L0:L,mult:(MODE_T?2*ROUNDS/togRounds():MODE_R?1.5:1)*(AR?1.5:1),nR:MODE_T?togRounds():MODE_R||AR?5:ROUNDS,')
     R('$("#who").style.display="none";\n  $("#lvName")','$("#who").style.display="none";togClear();$("#team").innerHTML="";$("#team").hidden=!G.tog;if(G.tog){G.targets=togTeam().map(c=>({c}));G.bag=[...G.targets.map(t=>t.c),...(G.bag||[])];togStrip()}\n  $("#lvName")')
-    R('G.L=L;G.running=false;clearHints();av.style.display="none";','G.L=L;G.running=false;clearHints();togClear();av.style.display="none";')
-    R('function newRound2(first,arenaNew){clearHints();','function newRound2(first,arenaNew){clearHints();if(G.tog){togRound(first,arenaNew);return}')
+    if kids:
+        R('function newRound(first){clearHints();','function newRound(first){clearHints();if(G.tog){togRound(first);return}')
+        R('starsFor(G.rand?Math.round(sc*3/7.5):sc)','starsFor(G.rand?Math.round(sc*3/7.5):G.tog?Math.round(sc/2):sc)')
+    else:
+        R('G.L=L;G.running=false;clearHints();av.style.display="none";','G.L=L;G.running=false;clearHints();togClear();av.style.display="none";')
+        R('function newRound2(first,arenaNew){clearHints();','function newRound2(first,arenaNew){clearHints();if(G.tog){togRound(first,arenaNew);return}')
     R('if(wx>=s.x-s.w/2-pad&&wx<=s.x+s.w/2+pad&&wy>=s.y-s.h-pad&&wy<=s.y+pad){found()}','if(G.tog?togTap(wx,wy,pad):wx>=s.x-s.w/2-pad&&wx<=s.x+s.w/2+pad&&wy>=s.y-s.h-pad&&wy<=s.y+pad){if(!G.tog)found()}')
     # a hint is about one of them: the face that was tapped, or the first one still hiding
     R('''G.rHint++;G.hints++;SFX.hint();clearHints();
@@ -85,17 +94,20 @@ function togFound(t){t.got=true;if(G.sel===t)G.sel=null;clearHints();t.el.classL
     R('Math.min(2,G.rHint-(G.spot.d?2:1))],s=G.spot,','Math.min(2,HN-(SP.d?2:1))],s=SP,')
     # --- menus
     R('MODE_R?"מצב הפתעה 🎲":"איפה "+CH.name+"?"','MODE_T?"כולם יחד 👥":MODE_R?"מצב הפתעה 🎲":"איפה "+CH.name+"?"')
-    R('"כל סיבוב דמות אחרת בזירה אחרת · ×2.25":','"כל סיבוב דמות אחרת בזירה אחרת · ×2.25":MODE_T?"כולם יחד, וכל סיבוב בזירה אחרת · ×3":')
-    R('''else go()};if(CHARS.length>1)g.appendChild(b)}
-CHARS.forEach''','''else go()};if(CHARS.length>1)g.appendChild(b)
+    if not kids: R('"כל סיבוב דמות אחרת בזירה אחרת · ×2.25":','"כל סיבוב דמות אחרת בזירה אחרת · ×2.25":MODE_T?"כולם יחד, וכל סיבוב בזירה אחרת · ×3":')
+    R('''else go()};g.appendChild(b)}
+CHARS.forEach''','''else go()};g.appendChild(b)
   if(TOG_ON){let tt=0;LEVELS.concat(ARENA_R).forEach(L=>tt+=save.best["together:"+L.id]||0);const n=togSize(),e=document.createElement("button");e.className="card ch rnd tog";
     e.innerHTML=`<div class="pic"><span class="dice">👥</span>${fs.map((c,i)=>`<img class="f${i}" src="${c.poses[0][0]}" alt="">`).join("")}</div><div class="info"><b>כולם יחד</b><small>${n===2?"שניים מתחבאים":n+" מתחבאים"} באותה זירה · ×2 נקודות${tt?" · ניקוד "+tt:""}</small></div>`;
     e.onclick=()=>{ac();SFX.tap();setChar(TOG.id);const go=()=>{renderLevels();show("levels")};if(lbOn()&&!save.player)askName(go);else go()};g.prepend(e)}}
 CHARS.forEach''')
-    R('t.char_id==="random"?"מצב הפתעה":','t.char_id==="random"?"מצב הפתעה":t.char_id==="together"?"כולם יחד":')
-    R('מצב הפתעה 🎲</option>`:""}','מצב הפתעה 🎲</option>`:""}${TOG_ON?`<option value="together" ${pre.ch==="together"?"selected":""}>כולם יחד 👥</option>`:""}')
+    if not kids:
+        R('t.char_id==="random"?"מצב הפתעה":','t.char_id==="random"?"מצב הפתעה":t.char_id==="together"?"כולם יחד":')
+        R('מצב הפתעה 🎲</option>','מצב הפתעה 🎲</option>${TOG_ON?`<option value="together" ${pre.ch==="together"?"selected":""}>כולם יחד 👥</option>`:""}')
     R('(n.c==="random"?CHARS.length>1:','(n.c==="random"||n.c===TOG.id?CHARS.length>1:')
     R('<li>רמז ראשון אומר בערך איפה,','${TOG_ON?`<li>👥 במצב כולם יחד ${togSize()===2?"שתי דמויות מתחבאות":"עד "+togSize()+" דמויות מתחבאות"} באותה זירה, ואפשר למצוא אותן בכל סדר. הפנים למעלה מראות מי עוד חסר. הקישו על פנים כדי לבחור על מי יהיה הרמז.</li>`:""}<li>רמז ראשון אומר בערך איפה,')
+    if kids:
+        R('LEVELS.concat(ARENA_R).forEach(L=>tt','LEVELS.forEach(L=>tt'); R('[1,.93,.86][Math.min(2,G.round)]','ROUND_SCALE[Math.min(2,G.round)]')
     return s
 if __name__=='__main__':
     import sys,pathlib
