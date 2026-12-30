@@ -24,7 +24,7 @@ def apply(s):
 #team .got::after{content:"✓";position:absolute;top:0;inset-inline-end:calc(50% - 30px);width:22px;height:22px;border-radius:50%;background:#1f9d55;color:#fff;font-weight:900;font-size:14px;line-height:22px;text-align:center}
 @media (max-height:480px){#team{padding:3px 8px}#team .f{width:34px;height:34px}#team small{display:none}}
 .tav{position:absolute;pointer-events:none;-webkit-user-drag:none}
-.tav.found{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px var(--yellow));animation:pop .5s ease-out}
+.tav.found{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px #fff) drop-shadow(0 0 13px var(--yellow));animation:pop .5s ease-out}
 #bell{position:fixed;''')
     R('  <div id="vp">\n','  <div id="team" hidden></div>\n  <div id="vp">\n')
     # --- the mode itself
