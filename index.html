@@ -159,6 +159,11 @@ textarea{min-height:80px;resize:vertical}
 
 /* faq */
 details.more{background:var(--cream);margin-top:0}
+#noScenes{border:0;border-radius:20px;padding:24px 24px 20px;max-width:420px;width:calc(100% - 32px);box-shadow:0 12px 40px rgba(0,0,0,.25);text-align:center}
+#noScenes::backdrop{background:rgba(20,48,111,.45)}
+#noScenes h3{margin:0 0 8px;color:var(--navy);font-size:22px}
+#noScenes p{margin:0 0 18px;color:var(--ink)}
+#noScenes .acts{display:flex;flex-direction:column;gap:10px;align-items:center}
 details.more summary,details.cmore summary{font-weight:800;color:var(--navy);cursor:pointer}
 details.cmore{padding:10px 14px}
 details{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:10px}
@@ -369,7 +374,7 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
 
       <details class="more">
         <summary>התאמות למשחק (לא חובה): אירוע, שם, זירות, אקספרס</summary>
-        <p class="hint" style="margin-top:8px">אפשר לדלג. אם לא תבחרו, נבחר בשבילכם את הזירות הכלולות במחיר.</p>
+        <p class="hint" style="margin-top:8px">אפשר לדלג. אם לא תבחרו, נבחר בשבילכם באקראי את הזירות הכלולות במחיר.</p>
         <div class="row">
           <div><label for="occasion">לאיזה אירוע?</label>
             <select id="occasion"><option value="">בחרו…</option><option>מתנת יום הולדת</option><option>צוות או משרד</option><option>משפחה</option><option>חברים</option><option>אחר</option></select></div>
@@ -406,6 +411,7 @@ input[type=number]{width:100%;font:inherit;font-size:16px;padding:11px 13px;bord
           <div class="progress" id="prog"><div class="bar"><i id="bar"></i></div><div class="break" id="progtxt"></div></div>
         </div>
         <button class="btn" type="submit" id="send">שליחת הזמנה</button>
+      <dialog id="noScenes" aria-labelledby="nsH"><h3 id="nsH">לא בחרתם זירות</h3><p id="nsP">אם לא תבחרו, נבחר בשבילכם באקראי את הזירות הכלולות במחיר.</p><div class="acts"><button type="button" class="btn" id="nsGo">להמשיך עם זירות אקראיות</button><button type="button" class="linkbtn" id="nsPick">אני רוצה לבחור זירות</button></div></dialog>
         <div class="paynote full-only">🔒 תשלום מאובטח דרך Grow, בשלב הבא</div>
       </div>
     </form>
@@ -746,10 +752,22 @@ $("rep").addEventListener("submit", async (ev) => {
   $("repSend").disabled = false;
 });
 
-let busy = false;
+let busy = false, randomOk = false;
+const pickedScenes = () => sceneBoxes().filter((c) => c.checked).length;
+$("nsGo").addEventListener("click", () => { randomOk = true; $("noScenes").close(); $("f").requestSubmit(); });
+$("nsPick").addEventListener("click", () => {
+  $("noScenes").close(); const d = document.querySelector("details.more"); d.open = true;
+  $("scenechecks").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+document.addEventListener("change", (e) => { if (e.target.name === "scene") randomOk = false; });
 $("f").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   if (busy || !validate()) return;
+  if (!isInq() && !pickedScenes() && !randomOk) {
+    $("nsP").textContent = `אם לא תבחרו, נבחר בשבילכם באקראי ${sceneLimit(charEls().length)} זירות מתוך ${sceneBoxes().length}, כולן כלולות במחיר.`;
+    if ($("noScenes").showModal) return $("noScenes").showModal();
+    if (!confirm("לא בחרתם זירות. אם לא תבחרו, נבחר בשבילכם באקראי את הזירות הכלולות במחיר. להמשיך?")) return;
+  }
   if (!window.supabase) return fail("בעיית תקשורת. נסו לרענן את הדף.");
   busy = true; $("send").disabled = true; $("send").textContent = "שולח…";
   const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
@@ -781,7 +799,7 @@ $("f").addEventListener("submit", async (ev) => {
     const { error } = await sb.from("hapesti_orders").insert({
       id, customer_name: $("cname").value.trim().slice(0, 80), phone: $("phone").value.trim().slice(0, 20) || null,
       email: $("email").value.trim().slice(0, 120) || null, occasion: $("occasion").value || null,
-      game_title: $("title").value.trim().slice(0, 80) || null, scenes: scenes || null,
+      game_title: $("title").value.trim().slice(0, 80) || null, scenes: scenes || (inq ? null : "אקראי (לא נבחרו זירות)"),
       notes: $("notes").value.trim().slice(0, 1500) || null, express, custom_scenes: custom,
       characters, char_count: n, price: total, consent: !inq, kind: inq ? "inquiry" : "order",
       source: (() => { const o = Object.assign({}, SRC || {}); if ($("heard").value) o.heard = $("heard").value; if (WANT_CUSTOM) o.want = "custom"; return Object.keys(o).length ? o : null; })(),
