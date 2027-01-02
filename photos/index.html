@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שליחת תמונות | חפש׳תי</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="../img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#fff6e3;color:#1b1b22;font:17px/1.6 Rubik,Arial,sans-serif;padding:20px}
+main{background:#fff;border-radius:24px;padding:28px 20px;width:100%;max-width:560px;margin:0 auto;box-shadow:0 8px 30px rgba(20,40,90,.12)}
+h1{color:#15306b;font-size:26px;line-height:1.25;margin:0 0 8px}p{margin:8px 0}.hint{font-size:14px;color:#5d5a52}
+.btn{display:block;width:100%;font:inherit;font-weight:800;font-size:20px;color:#fff;background:#d92420;border:0;border-radius:999px;padding:14px 20px;margin-top:16px;cursor:pointer;text-align:center;text-decoration:none}
+.btn[disabled]{opacity:.6;cursor:wait}.btn.alt{background:#15306b}[hidden]{display:none!important}
+.char{border:2px solid #e6d9bd;border-radius:18px;padding:16px;margin-top:14px;background:#fff6e3}
+.char h2{margin:0 0 10px;font-size:18px;color:#15306b;display:flex;justify-content:space-between}.rm{background:none;border:0;color:#d92420;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer}
+label{display:block;font-weight:500;font-size:15px;margin-bottom:4px}input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 13px;border:2px solid #e6d9bd;border-radius:12px;background:#fff}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.drop{border:2px dashed #c9b88f;border-radius:14px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#fff;cursor:pointer;font-size:14px;text-align:center}
+.drop.ok{border-style:solid;border-color:#2f8f4a}.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.drop .ic{font-size:26px}
+.add{width:100%;margin-top:14px;background:#fff;border:2px dashed #15306b;color:#15306b;font:inherit;font-weight:700;padding:12px;border-radius:16px;cursor:pointer}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-top:16px}.consent input{margin-top:5px;width:18px;height:18px;flex:none;accent-color:#d92420}
+.err{background:#fff1f0;border:2px solid #d92420;color:#8f1512;border-radius:14px;padding:10px 14px;margin-top:14px}
+.bar{height:10px;background:#eee3c8;border-radius:999px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:#d92420;transition:width .2s}
+</style></head><body><main aria-live="polite">
+<h1 id="h">רגע, טוענים…</h1><p id="p"></p>
+<div id="form" hidden>
+ <p class="hint">לכל דמות צריך שם ותמונה אחת שרואים בה טוב את הפנים. תמונה בגוף מלא לא חובה, אבל עוזרת לצייר גם את הבגדים והגובה. במשחק מופיע רק הציור, אף פעם לא התמונה.</p>
+ <div id="chars"></div>
+ <button type="button" class="add" id="add">+ הוספת דמות</button>
+ <label class="consent"><input type="checkbox" id="consent"><span>אני מאשר/ת שכל מי שמופיע בתמונות (או ההורים שלו, אם הוא קטין) הסכים שנשתמש בתמונות שלו ליצירת דמות מצוירת במשחק. הדמויות מצוירות בעזרת כלי AI של גוגל, והתמונות מועלות אליו רק לצורך זה. התמונות נשמרות בתיקייה פרטית ונמחקות עד 30 יום אחרי שהמשחק נמסר.</span></label>
+ <div class="err" id="err" hidden></div>
+ <div class="bar" id="bar" hidden><i id="bari"></i></div>
+ <button type="button" class="btn" id="send">שליחת התמונות</button>
+ <p class="hint" style="text-align:center">🔒 בשלב הבא: תשלום מאובטח דרך Grow, עם הסכום המדויק</p>
+</div>
+<div id="acts"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+const SB_URL="https://mopbpvladinvzeoadwwe.supabase.co",SB_KEY="sb_publishable_AG1QSA2jnMexLNXfHPTIUA_Js0sH1RH",BUCKET="hapesti-orders",FN=SB_URL+"/functions/v1/chapesti-photos";
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),id=(q.get("o")||"").toLowerCase(),t=q.get("t")||"";
+const call=async b=>{const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({id,t,...b})});const d=await r.json().catch(()=>({}));if(!r.ok)throw d.error||r.status;return d};
+const say=(h,p)=>{$("h").textContent=h;$("p").textContent=p||""};
+const link=(txt,href,alt)=>{const a=document.createElement("a");a.className="btn"+(alt?" alt":"");a.textContent=txt;a.href=href;$("acts").appendChild(a)};
+const chars=()=>[...document.querySelectorAll(".char")];
+function renumber(){chars().forEach((el,i)=>{el.querySelector(".num").textContent="דמות "+(i+1);el.querySelector(".rm").hidden=chars().length<2})}
+function slot(kind,label,need){const d=document.createElement("label");d.className="drop";d.dataset.kind=kind;d.innerHTML=`<span class="ic">${kind==="face"?"🙂":"🧍"}</span><span></span><span class="hint"></span><input type="file" accept="image/*">`;d.children[1].textContent=label;d.children[2].textContent=need;const inp=d.querySelector("input");
+ inp.addEventListener("change",()=>{const f=[...inp.files].find(f=>f.type.startsWith("image/")||/\.(heic|heif)$/i.test(f.name));d._file=f||null;d.querySelectorAll("img").forEach(x=>x.remove());d.classList.toggle("ok",!!f);if(f){const im=document.createElement("img");im.src=URL.createObjectURL(f);im.onerror=()=>im.remove();d.appendChild(im)}});return d}
+function addChar(){if(chars().length>=60)return;const el=document.createElement("div");el.className="char";el.innerHTML=`<h2><span class="num"></span><button type="button" class="rm">הסרה</button></h2><label>שם (כפי שיופיע במשחק) *</label><input type="text" class="c-name" maxlength="30"><div class="photos"></div>`;
+ el.querySelector(".photos").append(slot("face","פנים","חובה"),slot("body","גוף מלא","מומלץ"));el.querySelector(".rm").onclick=()=>{el.remove();renumber()};$("chars").appendChild(el);renumber()}
+$("add").onclick=()=>{addChar();chars().at(-1).querySelector(".c-name").focus()};
+function fail(m,el){const e=$("err");e.textContent=m;e.hidden=false;(el||e).scrollIntoView({behavior:"smooth",block:"center"});return false}
+async function prep(file){try{const bmp=await createImageBitmap(file);const s=Math.min(1,1800/Math.max(bmp.width,bmp.height));if(s===1&&file.size<2.5e6&&/jpe?g|png|webp/.test(file.type))return{blob:file,ext:file.type.split("/")[1].replace("jpeg","jpg"),type:file.type};
+ const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.86));if(blob)return{blob,ext:"jpg",type:"image/jpeg"}}catch(e){}
+ const ext=((file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5))||"jpg";return{blob:file,ext,type:file.type||(ext.startsWith("hei")?"image/heic":"image/jpeg")}}
+let busy=false;
+$("send").onclick=async()=>{if(busy)return;$("err").hidden=true;
+ for(const [i,el] of chars().entries()){if(!el.querySelector(".c-name").value.trim())return fail(`דמות ${i+1}: חסר שם`,el.querySelector(".c-name"));if(!el.querySelector(".drop[data-kind=face]")._file)return fail(`דמות ${i+1}: חסרה תמונת פנים`,el.querySelector(".drop[data-kind=face]"))}
+ if(!$("consent").checked)return fail("נא לאשר שיש הסכמה של המצולמים",$("consent"));
+ if(!window.supabase)return fail("בעיית תקשורת. נסו לרענן את הדף.");
+ busy=true;$("send").disabled=true;$("send").textContent="מעלה תמונות…";$("bar").hidden=false;
+ const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+ try{const list=chars().map((el,i)=>({el,i,c:{name:el.querySelector(".c-name").value.trim().slice(0,30),photos:[]}}));const jobs=[];list.forEach(x=>["face","body"].forEach(k=>{const f=x.el.querySelector(`.drop[data-kind=${k}]`)._file;if(f)jobs.push({...x,k,f})}));
+  let done=0;for(const j of jobs){const {blob,ext,type}=await prep(j.f);const path=`${id}/${String(j.i+1).padStart(2,"0")}-${j.k}.${ext}`;let {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});if(error&&!/exists/i.test(error.message||""))({error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false}));if(error&&!/exists/i.test(error.message||""))throw "upload";j.c.photos.push(path);done++;$("bari").style.width=Math.round(done/jobs.length*92)+"%"}
+  $("send").textContent="שומר…";await call({characters:list.map(x=>x.c),consent:true});$("bari").style.width="100%";
+  location.href="../pay/?o="+id}
+ catch(e){fail(e==="files"?"חלק מהתמונות לא עלו. נסו לשלוח שוב.":"משהו השתבש בשליחה. בדקו את החיבור לאינטרנט ונסו שוב.");busy=false;$("send").disabled=false;$("send").textContent="שליחת התמונות";$("bar").hidden=true}};
+async function start(){if(!id||!t){say("הקישור לא שלם","פתחו את הקישור מהמייל שקיבלתם, או שלחו לנו מייל ונשלח קישור חדש.");return}
+ try{const d=await call({});if(d.done){say("התמונות כבר אצלנו",`הזמנה ${d.code}. אם עוד לא שילמתם, זה השלב הבא.`);link("לתשלום מאובטח","../pay/?o="+id);return}
+  say(`היי ${d.name}, שולחים תמונות`,`פנייה ${d.code}. אחרי השליחה תעברו ישר לתשלום, ואנחנו מתחילים לצייר.`);for(let i=0;i<Math.min(Math.max(1,d.count||1),60);i++)addChar();$("form").hidden=false}
+ catch(e){if(e==="link")say("הקישור לא תקין","פתחו את הקישור מהמייל שקיבלתם, או ענו למייל ונשלח קישור חדש.");else if(e==="not found")say("לא מצאנו את הפנייה","ענו למייל שקיבלתם ונבדוק.");else{say("לא הצלחנו לטעון","בדקו את החיבור ונסו שוב.");link("לנסות שוב",location.href)}}}
+start();
+})();
+</script></body></html>

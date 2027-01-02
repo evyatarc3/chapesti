@@ -552,12 +552,12 @@ $("customBtn").addEventListener("click", (ev) => {
 });
 $("icount").addEventListener("input", () => calc());
 let started = false;
-// once per visit to the page, on the first touch of the form. "change" is needed too: iPhones don't focus a tapped checkbox or radio
-function formStarted() {
-  if (started) return; started = true;
-  setTimeout(() => track("InitiateCheckout", "begin_checkout", { lead_type: isInq() ? "inquiry" : "order", value: calc().total, currency: "ILS" }), 0);
-}
-["focusin", "change"].forEach((t) => $("f").addEventListener(t, formStarted));
+  // counted once per visit, only when "שליחה" is pressed and the form is complete, so Meta and Google see real sends and not taps on the form
+  function formStarted() {
+    if (started) return;
+    started = true;
+    track("InitiateCheckout", "begin_checkout", { lead_type: isInq() ? "inquiry" : "order", value: calc().total, currency: "ILS" });
+  }
 
 // gallery + scene checks
 SCENES.forEach(([img, name]) => {
@@ -690,6 +690,13 @@ function addChar() {
 }
 $("add").onclick = () => { addChar(); charEls().at(-1).querySelector(".c-name").focus(); };
 addChar();
+// visitors from an ad start on "no photos yet": name and email are enough, and the photos come later from a link in the mail
+if (SRC && (SRC.utm_medium === "paid" || SRC.fbclid || SRC.gclid)) {
+  const paths = document.querySelector(".paths"), inqLabel = document.querySelector('input[name=mode][value=inquiry]').closest(".path");
+  paths.insertBefore(inqLabel, paths.firstElementChild);
+  inqLabel.querySelector("input").checked = true;
+  setMode();
+}
 
 // image prep: shrink big photos to save upload time; keep original if browser can't decode
 async function prep(file) {
@@ -762,7 +769,7 @@ $("nsPick").addEventListener("click", () => {
 document.addEventListener("change", (e) => { if (e.target.name === "scene") randomOk = false; });
 $("f").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  if (busy || !validate()) return;
+  if (busy || !validate()) return; formStarted();
   if (!isInq() && !pickedScenes() && !randomOk) {
     $("nsP").textContent = `אם לא תבחרו, נבחר בשבילכם באקראי ${sceneLimit(charEls().length)} זירות מתוך ${sceneBoxes().length}, כולן כלולות במחיר.`;
     if ($("noScenes").showModal) return $("noScenes").showModal();
